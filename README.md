@@ -108,10 +108,6 @@ echo 'THEME_LOCAL_DIR=../mybb-custom-theme' >> .env
 ./scripts/db-restore.sh && ./scripts/install-theme.sh && ./scripts/db-snapshot.sh
 ```
 
-**Until the theme's slots are pushed to the theme repo and `THEME_REF` bumped to that
-commit**, `theme-dogtag.spec.ts` only passes with `THEME_LOCAL_DIR` set, and CI can't run
-it.
-
 The theme links threads with `{$thread['smartlink']}`, a variable from the [Smart Thread
 Link][smartlink] plugin, so `scripts/install-smartlink.sh` installs that too, pinned by
 `SMARTLINK_REF`.

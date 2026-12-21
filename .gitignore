@@ -1,0 +1,16 @@
+# The MyBB tree is a build artifact: scripts/bootstrap.sh downloads the pinned release
+# and scripts/deploy.sh copies the plugin into it.
+test-forum/
+
+# Local environment state: the MyBB download cache, database snapshot, cached logins
+# and Playwright output.
+.devenv/
+
+node_modules/
+.env
+.DS_Store
+
+# The original brief and its reference animations: working material, kept out of the
+# repo (the reference GIFs alone are 12 MB).
+BRIEF.md
+reference/

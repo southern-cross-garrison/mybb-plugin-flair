@@ -1,0 +1,12 @@
+# Environment and build output.
+test-forum/
+.devenv/
+dist/
+pnpm-lock.yaml
+
+# MyBB templates are eval'd PHP strings synced into the database, not HTML documents.
+plugin/**/*.html
+
+# The brief and its reference implementation, kept as they were handed over.
+BRIEF.md
+reference/

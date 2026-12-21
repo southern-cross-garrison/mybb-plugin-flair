@@ -1,0 +1,379 @@
+/*
+ * MyBB Flair Plugin - the dog tag, and the grant page.
+ *
+ * A member's Legion ID and honours (flair_postbit, flair_profile and their _idonly and
+ * item templates). A small steel tag hangs on a bead chain under the avatar: the ID, the
+ * unit line and one rank bar per honour, coloured by category. Hovering, clicking or
+ * tapping it grows it into the open tag, which lists every honour and explains the one
+ * pointed at; jscripts/flair/flair.js animates it (the Web Animations API, no keyframes
+ * here).
+ *
+ * Pixel alignment is the point: the open tag sits exactly over the small one, with the
+ * same corner, hole, ID and unit line, so its first frame is the closed tag. Keep the
+ * small tag's and the frame's top and left padding, and the head's spacing, in step.
+ *
+ * Attached to threads, profiles and misc.php, which also serves pages that have nothing
+ * to do with flair, so every rule is scoped to the .flair class the tag's root carries.
+ */
+
+.flair.dogtag {
+	--dogtag-steel: linear-gradient(135deg, #f6f8fa 0%, #cfd4d9 40%, #a4acb4 72%, #c9ced3 100%);
+	--dogtag-edge: #6c757d;
+	--dogtag-ink: #2b3036;
+	--dogtag-ink-soft: #4a5158;
+	--dogtag-ink-date: #5c646c;
+	--dogtag-shadow-small:
+		inset 0 1px 0 #fff, inset 0 0 0 3px rgba(255, 255, 255, 0.25), 0 2px 4px rgba(0, 0, 0, 0.2);
+	--dogtag-shadow-big:
+		inset 0 1px 0 #fff, inset 0 0 0 3px rgba(255, 255, 255, 0.25), 0 10px 24px rgba(0, 0, 0, 0.25);
+	--dogtag-mono: 'JetBrains Mono', ui-monospace, monospace;
+	--dogtag-cond: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+	position: relative;
+	width: 100px;
+	text-align: left;
+	line-height: normal;
+}
+
+/* The bead chain from the avatar to the tag's hole. */
+.flair .dogtag__chain {
+	display: block;
+	width: 4px;
+	height: 9px;
+	margin-left: 11px;
+	background: radial-gradient(circle, #8d959d 1.3px, transparent 1.6px) 0 0 / 4px 4px repeat-y;
+}
+
+.flair .dogtag__small {
+	appearance: none;
+	-webkit-appearance: none;
+	font: inherit;
+	cursor: pointer;
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	width: 100px;
+	margin: -3px 0 0;
+	padding: 7px 8px 8px 24px;
+	border-radius: 11px;
+	background: var(--dogtag-steel);
+	border: 1px solid var(--dogtag-edge);
+	box-shadow: var(--dogtag-shadow-small);
+	text-align: left;
+	text-transform: none;
+	color: var(--dogtag-ink);
+	will-change: transform;
+	transition: box-shadow 0.15s;
+}
+
+.flair .dogtag__small:hover {
+	box-shadow:
+		inset 0 1px 0 #fff,
+		inset 0 0 0 3px rgba(255, 255, 255, 0.25),
+		0 3px 8px rgba(0, 0, 0, 0.28);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.flair .dogtag__small {
+		transition: none;
+	}
+}
+
+.flair .dogtag__small:focus-visible,
+.flair .dogtag__panel :focus-visible {
+	outline: 2px solid #1090d0;
+	outline-offset: 2px;
+}
+
+.flair a.dogtag__small,
+.flair a.dogtag__small:hover,
+.flair a.dogtag__small:focus {
+	text-decoration: none;
+	color: var(--dogtag-ink);
+}
+
+.flair .dogtag__hole {
+	position: absolute;
+	left: 8.5px;
+	top: 6px;
+	width: 9px;
+	height: 9px;
+	border-radius: 50%;
+	background: #fff;
+	box-shadow:
+		inset 0 1px 2px rgba(0, 0, 0, 0.6),
+		0 0 0 1.5px rgba(0, 0, 0, 0.12);
+}
+
+.flair .dogtag__id {
+	font: 800 12.5px/1 var(--dogtag-mono);
+	letter-spacing: 0.02em;
+	color: var(--dogtag-ink);
+	text-shadow:
+		0 1px 0 rgba(255, 255, 255, 0.85),
+		0 -1px 0 rgba(0, 0, 0, 0.15);
+	white-space: nowrap;
+}
+
+/* A member with honours and no Legion ID is named by username, which can be longer than
+   a tag is wide. Cut in both tags alike, so the open tag's first frame still matches. */
+.flair.dogtag--name .dogtag__id {
+	display: block;
+	max-width: 66px;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.flair .dogtag__unit {
+	font: 500 6px/1 var(--dogtag-mono);
+	letter-spacing: 0.06em;
+	color: var(--dogtag-ink-soft);
+	text-shadow: 0 1px 0 rgba(255, 255, 255, 0.8);
+	white-space: nowrap;
+}
+
+.flair .dogtag__bars {
+	display: flex;
+	gap: 1.5px;
+	margin-top: 3px;
+	align-items: center;
+}
+
+.flair .dogtag__more {
+	font: 800 6.5px/1 var(--dogtag-mono);
+	color: var(--dogtag-ink);
+	margin-left: 1.5px;
+}
+
+.flair .dogtag__more:empty {
+	display: none;
+}
+
+/* One rank bar per honour, coloured by category. */
+.flair .dogtag-bar {
+	display: inline-block;
+	flex: none;
+	width: 7px;
+	height: 4.5px;
+	border-radius: 1px;
+	background:
+		linear-gradient(
+			180deg,
+			rgba(255, 255, 255, 0.6),
+			rgba(255, 255, 255, 0.08) 45%,
+			rgba(0, 0, 0, 0.18)
+		),
+		var(--flair-colour, #8d959d);
+	box-shadow:
+		inset 0 0 0 0.6px rgba(0, 0, 0, 0.5),
+		0 0.6px 0 rgba(255, 255, 255, 0.95);
+}
+
+.flair .dogtag__list .dogtag-bar {
+	width: 11px;
+	height: 6.5px;
+}
+
+/* The open tag. It sits exactly over the small one and grows out of it. */
+.flair .dogtag__panel {
+	position: absolute;
+	z-index: 40;
+	left: 0;
+	top: 6px;
+	width: 252px;
+	visibility: hidden;
+	pointer-events: none;
+	transform-origin: 13px 10.5px;
+	will-change: transform;
+}
+
+.flair.dogtag.is-open .dogtag__panel {
+	visibility: visible;
+	pointer-events: auto;
+}
+
+.flair .dogtag__frame {
+	position: relative;
+	overflow: hidden;
+	cursor: pointer;
+	padding: 7px 11px 9px 24px;
+	border-radius: 11px;
+	background: var(--dogtag-steel);
+	border: 1px solid var(--dogtag-edge);
+	box-shadow: var(--dogtag-shadow-big);
+	color: #1b1f23;
+}
+
+/* Focus moves here when the small tag is hidden under it (flair.js); no ring for a click. */
+.flair .dogtag__frame:focus:not(:focus-visible) {
+	outline: none;
+}
+
+.flair .dogtag__head {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	padding-bottom: 6px;
+}
+
+.flair.dogtag .dogtag__head .dogtag__id {
+	color: var(--dogtag-ink);
+	text-decoration: none;
+}
+
+.flair.dogtag .dogtag__head a.dogtag__id:hover {
+	text-decoration: underline;
+}
+
+/* A copy of the small tag's bars, laid exactly over them, that fades as the list arrives. */
+.flair .dogtag__ghost {
+	position: absolute;
+	left: -1px;
+	top: -1px;
+	margin: 0;
+	pointer-events: none;
+	z-index: 2;
+	background: none;
+	border-color: transparent;
+	box-shadow: none;
+}
+
+.flair .dogtag__ghost .dogtag__hole,
+.flair .dogtag__ghost .dogtag__id,
+.flair .dogtag__ghost .dogtag__unit {
+	visibility: hidden;
+}
+
+.flair .dogtag__list {
+	list-style: none;
+	margin: 0;
+	padding: 4px 0 0;
+	border-top: 1px solid rgba(0, 0, 0, 0.15);
+	display: flex;
+	flex-direction: column;
+}
+
+.flair .dogtag__list li {
+	display: flex;
+	gap: 6px;
+	align-items: baseline;
+	padding: 2px 4px;
+	margin: 0 -4px;
+	border-radius: 4px;
+	outline: none;
+	cursor: default;
+}
+
+.flair .dogtag__list li:hover,
+.flair .dogtag__list li:focus,
+.flair .dogtag__list li.is-current {
+	background: rgba(0, 0, 0, 0.07);
+}
+
+.flair .dogtag__name {
+	flex: 1;
+	font: 700 12.5px/1.25 var(--dogtag-cond);
+	letter-spacing: 0.03em;
+	text-transform: uppercase;
+	color: #1b1f23;
+	text-shadow: 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+
+.flair .dogtag__date {
+	font: 500 8.5px/1 var(--dogtag-mono);
+	color: var(--dogtag-ink-date);
+	white-space: nowrap;
+}
+
+.flair .dogtag__desc {
+	margin: 5px 0 0;
+	padding-top: 5px;
+	border-top: 1px solid rgba(0, 0, 0, 0.12);
+	font:
+		400 11px/1.35 'Open Sans',
+		sans-serif;
+	color: var(--dogtag-ink);
+	min-height: 2.7em;
+}
+
+/* The compact tag (flair_compact on a post): a second copy for a theme that moves the
+   author column on narrow screens - the garrison theme puts it at the right of the post
+   header. It is mirrored: chain and hole on the right, and the open tag grows left and
+   down from there. PROPOSAL, not yet reviewed on a phone. */
+.flair.dogtag--compact .dogtag__chain {
+	margin-left: 85px;
+}
+.flair.dogtag--compact .dogtag__small {
+	padding: 7px 24px 8px 8px;
+}
+.flair.dogtag--compact .dogtag__hole {
+	left: auto;
+	right: 8.5px;
+}
+.flair.dogtag--compact .dogtag__panel {
+	left: auto;
+	right: 0;
+	width: min(252px, calc(100vw - 32px));
+	transform-origin: calc(100% - 13px) 10.5px;
+}
+.flair.dogtag--compact .dogtag__frame {
+	padding: 7px 24px 9px 11px;
+	margin-left: auto;
+}
+.flair.dogtag--compact .dogtag__ghost {
+	left: auto;
+	right: -1px;
+}
+.flair.dogtag--compact .dogtag__small,
+.flair.dogtag--compact .dogtag__head {
+	align-items: flex-end;
+	text-align: right;
+}
+.flair.dogtag--compact .dogtag__head .dogtag__unit {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-end;
+	gap: 3px;
+}
+.flair.dogtag--compact .dogtag__sep {
+	display: none;
+}
+
+/* The grant page. */
+.flair-manage__label {
+	margin-right: 0.3em;
+}
+
+/* The member chooser, and the box it falls back to without JavaScript. */
+.flair-manage__members {
+	width: 100%;
+	max-width: 40em;
+	box-sizing: border-box;
+}
+
+.flair-manage__result {
+	margin: 0 0 1em;
+	padding: 0.6em 1em;
+	border: 1px solid #8fbf73;
+	border-radius: 4px;
+	background: #eaf6e2;
+	font-size: 1em;
+}
+
+.flair-manage__result ul {
+	margin: 0;
+	padding-left: 1.2em;
+}
+
+/* A flair type's name, linked to its page or to another site. */
+.flair__link {
+	color: inherit;
+	text-decoration: underline;
+	text-decoration-style: dotted;
+}
+
+/* A flair type's own page. A certificate photographed at full size fits the column. */
+.flair-page__body img {
+	max-width: 100%;
+	height: auto;
+}

@@ -1,0 +1,57 @@
+<html>
+<head>
+<title>{$mybb->settings['bbname']} - {$lang->flair_manage_title}</title>
+{$headerinclude}
+<link rel="stylesheet" href="{$mybb->asset_url}/jscripts/select2/select2.css?ver=1807" />
+<script type="text/javascript" src="{$mybb->asset_url}/jscripts/select2/select2.min.js?ver=1806"></script>
+<script type="text/javascript" src="{$mybb->asset_url}/jscripts/flair/flair-members.js"></script>
+</head>
+<body>
+{$header}
+{$flair_errors}
+{$flair_result}
+<form action="misc.php?action=flair_manage" method="post" class="flair flair-manage">
+<input type="hidden" name="action" value="flair_manage" />
+<input type="hidden" name="my_post_key" value="{$mybb->post_code}" />
+<table border="0" cellspacing="{$theme['borderwidth']}" cellpadding="{$theme['tablespace']}" class="tborder">
+<tr>
+	<td class="thead" colspan="2"><strong>{$lang->flair_manage_title}</strong><div class="smalltext">{$lang->flair_manage_desc}</div></td>
+</tr>
+<tr>
+	<td class="trow1" width="30%"><label for="flair_ftid"><strong>{$lang->flair_manage_type}</strong></label></td>
+	<td class="trow1">
+		<select name="ftid" id="flair_ftid" required="required">
+			<option value="">{$lang->flair_manage_type_pick}</option>
+			{$type_options}
+		</select>
+		<button type="submit" class="button" name="do" value="show" formmethod="get" formnovalidate="formnovalidate">{$lang->flair_manage_show_holders}</button>
+	</td>
+</tr>
+<tr>
+	<td class="trow2" valign="top"><label for="flair_usernames"><strong>{$lang->flair_manage_usernames}</strong></label><div class="smalltext">{$lang->flair_manage_usernames_desc}</div></td>
+	<td class="trow2"><input type="text" class="textbox flair-manage__members" name="usernames" id="flair_usernames" value="{$flair_values['usernames']}" data-flair-members="{$mybb->settings['bburl']}/xmlhttp.php?action=get_users" data-placeholder="{$lang->flair_manage_usernames_placeholder}" /></td>
+</tr>
+<tr>
+	<td class="trow1" valign="top"><label for="flair_gids"><strong>{$lang->flair_manage_groups}</strong></label><div class="smalltext">{$lang->flair_manage_groups_desc}</div></td>
+	<td class="trow1"><select name="gids[]" id="flair_gids" multiple="multiple" size="6">{$group_options}</select></td>
+</tr>
+<tr>
+	<td class="trow2"><strong>{$lang->flair_manage_earned}</strong><div class="smalltext">{$lang->flair_manage_earned_desc}</div></td>
+	<td class="trow2">
+		<label for="flair_month" class="flair-manage__label">{$lang->flair_manage_month}</label>
+		<select name="month" id="flair_month">{$month_options}</select>
+		<label for="flair_year" class="flair-manage__label">{$lang->flair_manage_year}</label>
+		<input type="number" class="textbox" name="year" id="flair_year" value="{$flair_values['year']}" min="{$flair_values['year_min']}" max="{$flair_values['year_max']}" style="width: 6em;" />
+	</td>
+</tr>
+<tr>
+	<td class="trow1" valign="top"><label for="flair_note"><strong>{$lang->flair_manage_note}</strong></label><div class="smalltext">{$lang->flair_manage_note_desc}</div></td>
+	<td class="trow1"><input type="text" class="textbox" name="note" id="flair_note" value="{$flair_values['note']}" maxlength="255" size="60" /></td>
+</tr>
+</table>
+<div align="center"><br /><button type="submit" class="button" name="do" value="grant">{$lang->flair_manage_grant}</button></div>
+</form>
+{$flair_holders}
+{$footer}
+</body>
+</html>

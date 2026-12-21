@@ -1,0 +1,183 @@
+<?php
+/**
+ * MyBB Flair Plugin - Admin CP language strings
+ */
+
+$l['flair'] = "Flair";
+
+// Tabs.
+$l['flair_types'] = "Flair Types";
+$l['flair_types_desc'] = "The flair members can hold, by category. Inactive types, and the types of an inactive category, are kept with their holders but not shown on members.";
+$l['flair_type_add'] = "Add Flair Type";
+$l['flair_type_add_desc'] = "Add something members can hold.";
+$l['flair_type_edit'] = "Edit Flair Type";
+$l['flair_type_edit_desc'] = "Change a flair type. Members who hold it keep it.";
+$l['flair_categories'] = "Categories";
+$l['flair_categories_desc'] = "The colour families flair is grouped into. On the garrison theme each honour is a rank bar in its category's colour.";
+$l['flair_category_add'] = "Add Category";
+$l['flair_category_add_desc'] = "Add a colour family for flair types.";
+$l['flair_category_edit'] = "Edit Category";
+$l['flair_category_edit_desc'] = "Change a category's name, colour, order or availability.";
+$l['flair_grant'] = "Grant Flair";
+$l['flair_grant_desc'] = "Grant a flair type to members, or to whole groups.";
+$l['flair_holders'] = "Holders";
+$l['flair_holders_desc'] = "The groups and members who hold a flair type.";
+$l['flair_member'] = "Member's Flair";
+$l['flair_member_desc'] = "See and change what one member holds.";
+$l['flair_support'] = "Support";
+$l['flair_support_desc'] = "Who made the plugin and how it is licensed.";
+$l['flair_licence'] = "Copyright and Licence";
+
+// Lists.
+$l['flair_name'] = "Name";
+$l['flair_type'] = "Flair Type";
+$l['flair_category'] = "Category";
+$l['flair_colour'] = "Colour";
+$l['flair_slug'] = "Slug";
+$l['flair_order'] = "Order";
+$l['flair_status'] = "Status";
+$l['flair_holders_count'] = "Holders";
+$l['flair_types_count'] = "Types";
+$l['flair_controls'] = "Controls";
+$l['flair_active'] = "Active";
+$l['flair_inactive'] = "Inactive";
+$l['flair_activate'] = "Activate";
+$l['flair_deactivate'] = "Deactivate";
+$l['flair_edit'] = "Edit";
+$l['flair_delete'] = "Delete";
+$l['flair_save_order'] = "Save Order";
+$l['flair_types_none'] = "There are no flair types yet.";
+$l['flair_categories_none'] = "There are no categories yet. Add one before adding flair types.";
+$l['flair_category_empty'] = "No flair types in this category yet.";
+$l['flair_earned'] = "Earned";
+$l['flair_note'] = "Note";
+$l['flair_granted_by'] = "Granted by";
+$l['flair_granted_on'] = "Granted on";
+$l['flair_remove'] = "Remove";
+$l['flair_remove_selected'] = "Remove Selected";
+$l['flair_holders_none'] = "Nobody holds this flair type yet.";
+$l['flair_holders_none_but_groups'] = "No member holds this flair type on their own; the groups above give it to their members.";
+$l['flair_holders_groups_title'] = "Groups holding {1}";
+$l['flair_holders_count_group'] = "{1} + {2} group";
+$l['flair_holders_count_groups'] = "{1} + {2} groups";
+$l['flair_group'] = "Group";
+$l['flair_member_groups_title'] = "Flair {1} has through their groups";
+$l['flair_member_group_also_own'] = "they also hold it themselves";
+$l['flair_member_none'] = "This member holds no flair.";
+$l['flair_member_manage'] = "Manage";
+
+// Forms.
+$l['flair_name_desc'] = "Up to 50 characters, for example \"100 troops\" or \"Hosting supporter 2025-26\".";
+$l['flair_category_desc'] = "Which colour family it belongs to.";
+$l['flair_description'] = "Description";
+$l['flair_description_desc'] = "A sentence or two, shown when someone points at it. Up to 255 characters. A note on a member's award is shown in its place for that member.";
+$l['flair_image'] = "Image";
+$l['flair_image_desc'] = "Optional, for a theme that pictures flair. A path inside the forum (images/flair/centurion.png) or an http(s) URL.";
+$l['flair_order_desc'] = "Where it comes among the others, lowest first.";
+$l['flair_link'] = "Link";
+$l['flair_link_desc'] = "Where the flair's name links to wherever it is shown.";
+$l['flair_link_none'] = "Nowhere";
+$l['flair_link_page'] = "Its own page on the forum, written below";
+$l['flair_link_url'] = "A page on another site";
+$l['flair_link_url_label'] = "Link address";
+$l['flair_link_url_desc'] = "The page to link to, starting with http:// or https://. It opens in a new tab.";
+$l['flair_page_label'] = "Page";
+$l['flair_page_desc'] = "What the flair's page says: how it is earned, who gives it, a picture of the certificate. MyCode works as it does in a post - [img] for a picture, [url] for a link. HTML does not.";
+$l['flair_type_active_desc'] = "An inactive type is not shown on the members who hold it, and is not offered on the grant page - but they keep it, and it comes back if the type is made active again.";
+$l['flair_category_name_desc'] = "Up to 50 characters.";
+$l['flair_slug_desc'] = "What a theme sees as the category, in lower case letters, digits and hyphens. Leave empty to make it from the name.";
+$l['flair_colour_desc'] = "A six-digit hex colour, for example #d98c00.";
+$l['flair_category_active_desc'] = "Every flair type in an inactive category is hidden from members, as if each were inactive.";
+$l['flair_save_type'] = "Save Flair Type";
+$l['flair_save_category'] = "Save Category";
+$l['flair_grant_type_desc'] = "The flair type to grant.";
+$l['flair_grant_usernames'] = "Members";
+$l['flair_grant_usernames_desc'] = "Start typing a name and pick the member; add as many as you like. Members who already hold the flair are left as they are.";
+$l['flair_grant_usernames_placeholder'] = "Search for a member";
+$l['flair_grant_groups'] = "Groups";
+$l['flair_grant_groups_desc'] = "Everyone in a chosen group - as their primary group or an additional one - shows the flair for as long as they are in it. Hold Ctrl (Cmd on a Mac) to choose more than one.";
+$l['flair_grant_earned_desc'] = "The month the members earned it.";
+$l['flair_grant_note_desc'] = "Optional. Shown in place of the flair type's description for these members, for example \"112 troops logged so far\". Up to 255 characters.";
+$l['flair_grant_submit'] = "Grant Flair";
+$l['flair_month'] = "Month";
+$l['flair_year'] = "Year";
+$l['flair_member_lookup'] = "Find a Member";
+$l['flair_member_username'] = "Username";
+$l['flair_member_find'] = "Show Their Flair";
+$l['flair_member_title'] = "{1}'s flair";
+$l['flair_member_save'] = "Save Changes";
+$l['flair_member_add'] = "Add Flair";
+$l['flair_member_add_title'] = "Grant {1} more flair";
+$l['flair_member_edit_profile'] = "Edit {1} in the Admin CP";
+$l['flair_pick_type'] = "Choose a flair type";
+$l['flair_can_manage'] = "Can grant and remove flair?<br /><small class=\"input\">Members of this group get a Flair page in their User CP menu, where they can grant flair types to members and remove them. Making and changing flair types stays in the Admin CP.</small>";
+
+// Results.
+$l['flair_success_type_added'] = "The flair type has been added.";
+$l['flair_success_type_edited'] = "The flair type has been saved.";
+$l['flair_success_type_deleted'] = "The flair type has been deleted.";
+$l['flair_success_type_activated'] = "The flair type is now active.";
+$l['flair_success_type_deactivated'] = "The flair type is now inactive.";
+$l['flair_success_category_added'] = "The category has been added.";
+$l['flair_success_category_edited'] = "The category has been saved.";
+$l['flair_success_category_deleted'] = "The category has been deleted.";
+$l['flair_success_category_activated'] = "The category is now active.";
+$l['flair_success_category_deactivated'] = "The category is now inactive.";
+$l['flair_success_ordered'] = "The order has been saved.";
+$l['flair_success_granted'] = "Granted to {1}.";
+$l['flair_success_already_held'] = "Already held by {1}, who were left as they were.";
+$l['flair_success_granted_groups'] = "Granted to the groups {1}.";
+$l['flair_success_already_held_groups'] = "Already held by the groups {1}, which were left as they were.";
+$l['flair_success_removed_groups'] = "Removed from {1} groups.";
+$l['flair_success_removed_group_one'] = "Removed from 1 group.";
+$l['flair_success_removed'] = "Removed from {1} members.";
+$l['flair_success_removed_one'] = "Removed from 1 member.";
+$l['flair_success_member_saved'] = "Their flair has been saved.";
+$l['flair_confirm_delete_type'] = "Are you sure you want to delete the flair type \"{1}\"?";
+$l['flair_confirm_delete_type_held'] = "Are you sure you want to delete the flair type \"{1}\"? {2} members hold it, and it will be taken from every one of them. To hide it without losing that, deactivate it instead.";
+$l['flair_confirm_delete_type_held_one'] = "Are you sure you want to delete the flair type \"{1}\"? 1 member holds it, and it will be taken from them. To hide it without losing that, deactivate it instead.";
+$l['flair_confirm_delete_category'] = "Are you sure you want to delete the category \"{1}\"?";
+
+// Errors.
+$l['flair_error_invalid_type'] = "That flair type does not exist.";
+$l['flair_error_invalid_category'] = "That category does not exist.";
+$l['flair_error_invalid_user'] = "There is no member with that username.";
+$l['flair_error_missing_name'] = "Give it a name.";
+$l['flair_error_name_too_long'] = "A name can be at most 50 characters.";
+$l['flair_error_duplicate_type'] = "There is already a flair type with that name in this category.";
+$l['flair_error_duplicate_category'] = "There is already a category with that name.";
+$l['flair_error_duplicate_slug'] = "Another category already has that slug.";
+$l['flair_error_bad_slug'] = "A slug can only have lower case letters, digits and hyphens, up to 50 characters.";
+$l['flair_error_bad_colour'] = "The colour must be a six-digit hex colour, like #d98c00.";
+$l['flair_error_description_too_long'] = "A description can be at most 255 characters.";
+$l['flair_error_bad_link_url'] = "The link address must be a full URL starting with http:// or https://, up to 255 characters.";
+$l['flair_error_missing_page'] = "Write the flair's page, or choose another kind of link.";
+$l['flair_error_bad_image'] = "The image must be a path inside the forum, like images/flair/centurion.png, or an http(s) URL.";
+$l['flair_error_pick_category'] = "Choose a category.";
+$l['flair_error_category_has_types'] = "The category \"{1}\" still has flair types. Move them to another category, or delete them, first.";
+$l['flair_error_pick_type'] = "Choose a flair type to grant.";
+$l['flair_error_no_users'] = "Choose at least one member or group.";
+$l['flair_error_unknown_users'] = "There are no members called {1}.";
+$l['flair_error_invalid_date'] = "Choose the month and year the flair was earned.";
+$l['flair_error_note_too_long'] = "A note can be at most 255 characters.";
+$l['flair_error_already_held'] = "They already hold that flair.";
+$l['flair_error_nothing_selected'] = "Choose at least one member or group to remove it from.";
+
+// The administrator log, looked up as admin_log_config_flair_<action>.
+$l['admin_log_config_flair_add_type'] = "Added flair type #{1} ({2})";
+$l['admin_log_config_flair_edit_type'] = "Edited flair type #{1} ({2})";
+$l['admin_log_config_flair_delete_type'] = "Deleted flair type #{1} ({2}), held by {3} members";
+$l['admin_log_config_flair_activate_type'] = "Activated flair type #{1} ({2})";
+$l['admin_log_config_flair_deactivate_type'] = "Deactivated flair type #{1} ({2})";
+$l['admin_log_config_flair_order'] = "Reordered the flair types";
+$l['admin_log_config_flair_add_category'] = "Added flair category #{1} ({2})";
+$l['admin_log_config_flair_edit_category'] = "Edited flair category #{1} ({2})";
+$l['admin_log_config_flair_delete_category'] = "Deleted flair category #{1} ({2})";
+$l['admin_log_config_flair_activate_category'] = "Activated flair category #{1} ({2})";
+$l['admin_log_config_flair_deactivate_category'] = "Deactivated flair category #{1} ({2})";
+$l['admin_log_config_flair_order_categories'] = "Reordered the flair categories";
+$l['admin_log_config_flair_grant'] = "Granted flair type #{1} ({2}) to {3}";
+$l['admin_log_config_flair_holders'] = "Removed flair type #{1} ({2}) from {3} members";
+$l['admin_log_config_flair_holders_groups'] = "Removed flair type #{1} ({2}) from {3} groups";
+$l['flair_log_group'] = "the {1} group";
+$l['admin_log_config_flair_member'] = "Changed the flair of member #{1} ({2})";

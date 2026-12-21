@@ -1,0 +1,20 @@
+<div class="flair dogtag dogtag--{$flair['layout']} dogtag--{$flair['id_kind']}" data-dogtag>
+	<span class="dogtag__chain" aria-hidden="true"></span>
+	<button type="button" class="dogtag__small" aria-expanded="false" aria-controls="{$flair['uid_key']}" aria-label="{$flair['label']}. {$lang->flair_show_honours}" data-label-show="{$flair['label']}. {$lang->flair_show_honours}" data-label-hide="{$flair['label']}. {$lang->flair_hide_honours}">
+		<span class="dogtag__hole"></span>
+		<span class="dogtag__id">{$flair['id']}</span>
+		<span class="dogtag__unit">{$flair['unit']}</span>
+		<span class="dogtag__bars">{$flair['bars']}<span class="dogtag__more">{$flair['more']}</span></span>
+	</button>
+	<div class="dogtag__panel" id="{$flair['uid_key']}" aria-hidden="true">
+		<div class="dogtag__frame">
+			<span class="dogtag__hole"></span>
+			<div class="dogtag__head">
+				<a class="dogtag__id" href="{$flair['id_url']}" target="_blank" rel="noopener">{$flair['id']}</a>
+				<span class="dogtag__unit">{$flair['unit']}<span class="dogtag__count"><span class="dogtag__sep"> · </span>{$flair['count_label']}</span></span>
+			</div>
+			<ul class="dogtag__list">{$flair['rows']}</ul>
+			<p class="dogtag__desc" aria-live="polite"></p>
+		</div>
+	</div>
+</div>

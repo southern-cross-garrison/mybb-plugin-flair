@@ -25,6 +25,26 @@ define('FLAIR_TEXT_MAX', 255);
 define('FLAIR_FIRST_YEAR', 1997);
 
 /**
+ * Rebuild MyBB's settings, and see that the next request reads the new ones.
+ *
+ * rebuild_settings() rewrites inc/settings.php, which every request loads with require.
+ * Where opcache is on, PHP goes on running its cached copy of the file until it next
+ * checks the timestamp - two seconds by default, and never on hosts that turn the check
+ * off - so a setting cleared here would still read as set on the pages after it.
+ */
+function flair_rebuild_settings()
+{
+    rebuild_settings();
+
+    if(function_exists('opcache_invalidate'))
+    {
+        // Hosts can disable the function or restrict opcache to some paths, and either way
+        // the settings are saved: a stale page is all that is left.
+        @opcache_invalidate(MYBB_ROOT . "inc/settings.php", true);
+    }
+}
+
+/**
  * Rewrite the `flair` datacache row from the categories, types and group awards tables.
  *
  * Everything is cached, active or not, so a page view never queries those tables: the

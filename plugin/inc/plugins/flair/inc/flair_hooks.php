@@ -296,7 +296,7 @@ function flair_refresh_field_settings()
         $db->update_query("settings", $update, "name = '{$name}'");
     }
 
-    rebuild_settings();
+    flair_rebuild_settings();
 }
 
 /**

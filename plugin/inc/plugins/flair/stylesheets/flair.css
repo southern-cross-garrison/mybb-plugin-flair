@@ -195,7 +195,6 @@
 .flair .dogtag__frame {
 	position: relative;
 	overflow: hidden;
-	cursor: pointer;
 	padding: 7px 11px 9px 24px;
 	border-radius: 11px;
 	background: var(--dogtag-steel);
@@ -261,7 +260,6 @@
 	margin: 0 -4px;
 	border-radius: 4px;
 	outline: none;
-	cursor: default;
 }
 
 .flair .dogtag__list li:hover,

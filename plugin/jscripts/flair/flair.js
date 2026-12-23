@@ -7,6 +7,13 @@
  * rest; closing shrinks it back with a small sway. The Web Animations API, no library.
  * A tag with no honours is a plain link and is left alone.
  *
+ * The compact tag (the badge on a phone's avatar, dogtag--compact) is laid out unlike the
+ * open tag's header, so it cannot be lined up with it the way the main tag is. It morphs
+ * instead: the frame grows from the badge's box with its padding from zero and its corners
+ * from the badge's, a copy of the whole badge (the ghost) fades out over it, and the open
+ * tag's header and hole fade in with the list. Timings, easings and the swing are the
+ * main tag's.
+ *
  * Loaded on threads and profiles by flair_add_script(); styles in flair.css.
  */
 (function () {
@@ -41,10 +48,14 @@
 		if (!small || !panel || small.tagName !== 'BUTTON' || typeof small.animate !== 'function')
 			return null;
 		var frame = panel.querySelector('.dogtag__frame');
-		var right = root.classList.contains('dogtag--compact');
-		var dir = right ? -1 : 1;
+		var compact = root.classList.contains('dogtag--compact');
+		var dir = 1;
 		var fades = [].slice.call(
-			frame.querySelectorAll('.dogtag__list, .dogtag__desc, .dogtag__count')
+			frame.querySelectorAll(
+				compact
+					? '.dogtag__list, .dogtag__desc, .dogtag__count, .dogtag__head, .dogtag__frame > .dogtag__hole'
+					: '.dogtag__list, .dogtag__desc, .dogtag__count'
+			)
 		);
 		var items = [].slice.call(frame.querySelectorAll('.dogtag__list li'));
 		var desc = frame.querySelector('.dogtag__desc');
@@ -53,9 +64,9 @@
 
 		/* The ghost: a transparent copy of the small tag showing only its bars, laid over
 		   the frame, so the bars stay put while the frame grows and fade as the list
-		   comes in. */
+		   comes in. The compact tag's ghost is the whole badge, hole and ID too. */
 		var ghost = small.cloneNode(true);
-		ghost.className = 'dogtag__small dogtag__ghost';
+		ghost.className = 'dogtag__small dogtag__ghost' + (compact ? ' dogtag__ghost--full' : '');
 		['aria-controls', 'aria-expanded', 'aria-label', 'data-label-show', 'data-label-hide'].forEach(
 			function (name) {
 				ghost.removeAttribute(name);
@@ -91,6 +102,39 @@
 			});
 		}
 
+		/* The compact frame starts as exactly the badge's box - no padding, the badge's
+		   corners - so nothing of the open tag shows around the ghost on the first frame.
+		   Read as longhands: not every browser gives a computed shorthand. */
+		var PADDING = ['paddingTop', 'paddingRight', 'paddingBottom', 'paddingLeft'];
+		var CORNERS = [
+			'borderTopLeftRadius',
+			'borderTopRightRadius',
+			'borderBottomRightRadius',
+			'borderBottomLeftRadius',
+		];
+		function styles(el, names) {
+			var computed = getComputedStyle(el),
+				out = {};
+			names.forEach(function (name) {
+				out[name] = computed[name];
+			});
+			return out;
+		}
+		var framePad = styles(frame, PADDING),
+			frameCorners = styles(frame, CORNERS),
+			smallCorners = styles(small, CORNERS);
+		function grownFrom(keyframe, atBadge) {
+			if (compact) {
+				PADDING.forEach(function (name) {
+					keyframe[name] = atBadge ? '0px' : framePad[name];
+				});
+				CORNERS.forEach(function (name) {
+					keyframe[name] = (atBadge ? smallCorners : frameCorners)[name];
+				});
+			}
+			return keyframe;
+		}
+
 		function pick(li) {
 			items.forEach(function (x) {
 				x.classList.toggle('is-current', x === li);
@@ -105,6 +149,14 @@
 			var r = root.getBoundingClientRect(),
 				s = small.getBoundingClientRect();
 			panel.style.top = s.top - r.top + 'px';
+			if (compact) {
+				/* From the badge's top-left, to the right, and no further than the post's
+				   card: 12px short of its right edge, and no wider than 320px. */
+				var card = root.closest('.card') || document.body,
+					c = card.getBoundingClientRect();
+				panel.style.left = s.left - r.left + 'px';
+				panel.style.width = Math.max(s.width, Math.min(320, c.right - 12 - s.left)) + 'px';
+			}
 		}
 
 		/* Hiding the small tag while it has focus (it was just clicked, or opened from
@@ -113,6 +165,13 @@
 		function hideSmall(hadFocus) {
 			small.style.visibility = 'hidden';
 			if (hadFocus) frame.focus({ preventScroll: true });
+		}
+
+		/* The small tag's size to the fraction of a pixel, which offsetWidth and offsetHeight
+		   round: the compact badge is as wide as its ID, and a frame starting half a pixel
+		   off it shows at its edge. The small tag is never rotated, so its box is its size. */
+		function smallSize() {
+			return small.getBoundingClientRect();
 		}
 
 		function mark(o) {
@@ -136,17 +195,19 @@
 			mark(true);
 			var W = frame.offsetWidth,
 				H = frame.offsetHeight,
-				w = small.offsetWidth,
-				h = small.offsetHeight;
+				w = smallSize().width,
+				h = smallSize().height;
 			hideSmall(hadFocus);
 			if (reduce) return;
+			/* Filled backwards only: once grown, the frame lets go of the size it grew to,
+			   which is its own, so a row with a longer description can make it taller. */
 			anim(
 				frame,
 				[
-					{ width: w + 'px', height: h + 'px', boxShadow: shadowSmall },
-					{ width: W + 'px', height: H + 'px', boxShadow: shadowBig },
+					grownFrom({ width: w + 'px', height: h + 'px', boxShadow: shadowSmall }, true),
+					grownFrom({ width: W + 'px', height: H + 'px', boxShadow: shadowBig }, false),
 				],
-				{ duration: OPEN_MS, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'both' }
+				{ duration: OPEN_MS, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' }
 			);
 			anim(ghost, [{ opacity: 1 }, { opacity: 0 }], { duration: 150, delay: 60, fill: 'both' });
 			fades.forEach(function (el) {
@@ -185,8 +246,8 @@
 			}
 			var W = frame.offsetWidth,
 				H = frame.offsetHeight,
-				w = small.offsetWidth,
-				h = small.offsetHeight;
+				w = smallSize().width,
+				h = smallSize().height;
 			stop();
 			root.classList.add('is-open'); /* keep the panel visible while it closes */
 			var out = [];
@@ -204,8 +265,8 @@
 				anim(
 					frame,
 					[
-						{ width: W + 'px', height: H + 'px', boxShadow: shadowBig },
-						{ width: w + 'px', height: h + 'px', boxShadow: shadowSmall },
+						grownFrom({ width: W + 'px', height: H + 'px', boxShadow: shadowBig }, false),
+						grownFrom({ width: w + 'px', height: h + 'px', boxShadow: shadowSmall }, true),
 					],
 					{
 						duration: SHRINK_MS,

@@ -1,20 +1,22 @@
-import type { Page } from '@playwright/test';
 import { test, expect } from '../helpers/fixtures';
 import { loginAs } from '../helpers/auth';
-import { postOf } from '../helpers/db';
+import { postOf, updateType } from '../helpers/db';
 import {
 	animationsSettled,
 	dogtag,
+	fontsReady,
 	maxPixelDifference,
 	openProfile,
 	openThread,
 	profileDogtag,
+	watchConsole,
 } from '../helpers/flair';
 
 /**
  * The garrison theme's dog tag: its flair templates, CSS and script, as SCG-Responsive
  * ships them, on the board the suite runs (scripts/install-theme.sh imports the theme).
- * These are the brief's acceptance checks for the theme.
+ * These are the brief's acceptance checks for the theme. The compact badge the theme shows
+ * on a phone has its own spec, theme-dogtag.phone.spec.ts, run by the phone project.
  *
  * The suite asks for reduced motion everywhere (playwright.config.ts); the tag's own
  * animation is the point here, so it is turned back on, except where reduced motion is
@@ -25,86 +27,62 @@ test.use({ reducedMotion: 'no-preference' });
 const DESKTOP = { width: 1200, height: 1000 };
 const PHONE = { width: 390, height: 844 };
 
-/** Console errors and uncaught exceptions, collected for the whole test. */
-function watchConsole(page: Page): string[] {
-	const errors: string[] = [];
-	page.on('console', (message) => {
-		if (message.type() === 'error') {
-			errors.push(message.text());
-		}
-	});
-	page.on('pageerror', (error) => errors.push(String(error)));
-	return errors;
-}
-
-/** Wait for the theme's web fonts, so screenshots are of the real tag. */
-async function fontsReady(page: Page): Promise<void> {
-	await page.evaluate(() => document.fonts.ready.then(() => undefined));
-}
-
 test.describe('1. the members', () => {
-	for (const [label, viewport, layout] of [
-		['at 1200px, under the avatar', DESKTOP, 'main'],
-		['at 390px, in the post header', PHONE, 'compact'],
-	] as const) {
-		test(label, async ({ page }) => {
-			const errors = watchConsole(page);
-			await page.setViewportSize(viewport);
-			await openThread(page);
+	test('at 1200px, under the avatar', async ({ page }) => {
+		const errors = watchConsole(page);
+		await page.setViewportSize(DESKTOP);
+		await openThread(page);
 
-			const eight = dogtag(page, postOf('sam_tk'), layout);
-			await expect(eight).toBeVisible();
-			await expect(eight.locator('.dogtag__small:not(.dogtag__ghost) .dogtag__id')).toHaveText(
-				'TK-41207'
-			);
-			await expect(eight.locator('.dogtag__small:not(.dogtag__ghost) .dogtag__unit')).toHaveText(
-				'SCG · 501ST'
-			);
-			await expect(eight.locator('.dogtag__small:not(.dogtag__ghost) .dogtag-bar')).toHaveCount(8);
-			await expect(eight.locator('.dogtag__small:not(.dogtag__ghost) .dogtag__more')).toBeHidden();
-			await expect(eight.locator('button.dogtag__small:not(.dogtag__ghost)')).toHaveAttribute(
-				'aria-label',
-				'TK-41207, 8 honours. Show honours'
-			);
+		const eight = dogtag(page, postOf('sam_tk'));
+		await expect(eight).toBeVisible();
+		await expect(eight.locator('.dogtag__small:not(.dogtag__ghost) .dogtag__id')).toHaveText(
+			'TK-41207'
+		);
+		await expect(eight.locator('.dogtag__small:not(.dogtag__ghost) .dogtag__unit')).toHaveText(
+			'SCG · 501ST'
+		);
+		await expect(eight.locator('.dogtag__small:not(.dogtag__ghost) .dogtag-bar')).toHaveCount(8);
+		await expect(eight.locator('.dogtag__small:not(.dogtag__ghost) .dogtag__more')).toBeHidden();
+		await expect(eight.locator('button.dogtag__small:not(.dogtag__ghost)')).toHaveAttribute(
+			'aria-label',
+			'TK-41207, 8 honours. Show honours'
+		);
 
-			const two = dogtag(page, postOf('jo_scout'), layout);
-			await expect(two.locator('.dogtag__small:not(.dogtag__ghost) .dogtag-bar')).toHaveCount(2);
+		const two = dogtag(page, postOf('jo_scout'));
+		await expect(two.locator('.dogtag__small:not(.dogtag__ghost) .dogtag-bar')).toHaveCount(2);
 
-			const ten = dogtag(page, postOf('max_ten'), layout);
-			await expect(ten.locator('.dogtag__small:not(.dogtag__ghost) .dogtag-bar')).toHaveCount(6);
-			await expect(ten.locator('.dogtag__small:not(.dogtag__ghost) .dogtag__more')).toHaveText(
-				'+4'
-			);
-			await expect(ten.locator('.dogtag__small:not(.dogtag__ghost) .dogtag__more')).toBeVisible();
-			await expect(ten.locator('.dogtag__list li')).toHaveCount(10);
+		const ten = dogtag(page, postOf('max_ten'));
+		await expect(ten.locator('.dogtag__small:not(.dogtag__ghost) .dogtag-bar')).toHaveCount(6);
+		await expect(ten.locator('.dogtag__small:not(.dogtag__ghost) .dogtag__more')).toHaveText('+4');
+		await expect(ten.locator('.dogtag__small:not(.dogtag__ghost) .dogtag__more')).toBeVisible();
+		await expect(ten.locator('.dogtag__list li')).toHaveCount(10);
 
-			// An ID only: a plain link to the member's Legion page that opens nothing.
-			const idOnly = dogtag(page, postOf('new_trooper'), layout);
-			await expect(idOnly.locator('a.dogtag__small:not(.dogtag__ghost)')).toHaveAttribute(
-				'href',
-				'https://www.501st.com/member/90311/'
-			);
-			await expect(idOnly.locator('.dogtag__panel, .dogtag__bars')).toHaveCount(0);
+		// An ID only: a plain link to the member's Legion page that opens nothing.
+		const idOnly = dogtag(page, postOf('new_trooper'));
+		await expect(idOnly.locator('a.dogtag__small:not(.dogtag__ghost)')).toHaveAttribute(
+			'href',
+			'https://www.501st.com/member/90311/'
+		);
+		await expect(idOnly.locator('.dogtag__panel, .dogtag__bars')).toHaveCount(0);
 
-			// Neither: nothing under the avatar or in the header.
-			await expect(page.locator(`#post_${postOf('plain')} .dogtag`)).toHaveCount(0);
+		// Neither: nothing under the avatar or in the header.
+		await expect(page.locator(`#post_${postOf('plain')} .dogtag`)).toHaveCount(0);
 
-			// The Legion ID chip is hidden, the others are not.
-			await expect(
-				page.locator(`#post_${postOf('sam_tk')} .profilefield[data-field-name="Legion ID"]`)
-			).toBeHidden();
+		// The Legion ID chip is hidden, the others are not.
+		await expect(
+			page.locator(`#post_${postOf('sam_tk')} .profilefield[data-field-name="Legion ID"]`)
+		).toBeHidden();
 
-			// Only the copy for this width is shown.
-			const other = layout === 'main' ? 'compact' : 'main';
-			await expect(dogtag(page, postOf('sam_tk'), other)).toBeHidden();
+		// Only the copy for this width is shown: the phone's badge is not, at lg and up.
+		await expect(dogtag(page, postOf('sam_tk'), 'compact')).toBeHidden();
+		await expect(page.locator('.dogtag--compact:visible')).toHaveCount(0);
 
-			// The tags' element ids do not clash between the two copies.
-			const ids = await page.locator('.dogtag__panel').evaluateAll((els) => els.map((e) => e.id));
-			expect(new Set(ids).size).toBe(ids.length);
+		// The tags' element ids do not clash between the two copies.
+		const ids = await page.locator('.dogtag__panel').evaluateAll((els) => els.map((e) => e.id));
+		expect(new Set(ids).size).toBe(ids.length);
 
-			expect(errors).toEqual([]);
-		});
-	}
+		expect(errors).toEqual([]);
+	});
 
 	test('on the profile page', async ({ page }) => {
 		for (const viewport of [DESKTOP, PHONE]) {
@@ -135,51 +113,46 @@ test.describe('1. the members', () => {
 });
 
 test.describe('2. pixel match', () => {
-	for (const [label, viewport, layout] of [
-		['at 1200px', DESKTOP, 'main'],
-		['at 390px', PHONE, 'compact'],
-	] as const) {
-		test(`the open tag's first frame is the closed tag, and closing puts it back exactly, ${label}`, async ({
-			page,
-		}) => {
-			await page.setViewportSize(viewport);
-			await openThread(page);
-			await fontsReady(page);
+	test(`the open tag's first frame is the closed tag, and closing puts it back exactly, at 1200px`, async ({
+		page,
+	}) => {
+		await page.setViewportSize(DESKTOP);
+		await openThread(page);
+		await fontsReady(page);
 
-			const tag = dogtag(page, postOf('sam_tk'), layout);
-			const small = tag.locator('.dogtag__small:not(.dogtag__ghost)');
-			await small.scrollIntoViewIfNeeded();
-			// Nothing hovered or focused, so neither changes the closed tag's look.
-			await page.mouse.move(0, 0);
+		const tag = dogtag(page, postOf('sam_tk'));
+		const small = tag.locator('.dogtag__small:not(.dogtag__ghost)');
+		await small.scrollIntoViewIfNeeded();
+		// Nothing hovered or focused, so neither changes the closed tag's look.
+		await page.mouse.move(0, 0);
 
-			const box = (await small.boundingBox())!;
-			const clip = { x: box.x - 4, y: box.y - 4, width: box.width + 8, height: box.height + 8 };
-			const closed = await page.screenshot({ clip });
+		const box = (await small.boundingBox())!;
+		const clip = { x: box.x - 4, y: box.y - 4, width: box.width + 8, height: box.height + 8 };
+		const closed = await page.screenshot({ clip });
 
-			// Opened and every animation paused on its first frame in one step, as the brief
-			// checked the reference.
-			await small.evaluate((button: HTMLButtonElement) => {
-				button.click();
-				document.getAnimations().forEach((a) => {
-					a.pause();
-					a.currentTime = 0;
-				});
+		// Opened and every animation paused on its first frame in one step, as the brief
+		// checked the reference.
+		await small.evaluate((button: HTMLButtonElement) => {
+			button.click();
+			document.getAnimations().forEach((a) => {
+				a.pause();
+				a.currentTime = 0;
 			});
-			await expect(tag).toHaveClass(/is-open/);
-			const firstFrame = await page.screenshot({ clip });
-			expect(await maxPixelDifference(page, closed, firstFrame)).toBeLessThanOrEqual(6);
-
-			// Let it open, then close it from outside and let that finish.
-			await page.evaluate(() => document.getAnimations().forEach((a) => a.play()));
-			await animationsSettled(page);
-			await page.evaluate(() => document.body.click());
-			await expect(tag).not.toHaveClass(/is-open/);
-			await animationsSettled(page);
-
-			const after = await page.screenshot({ clip });
-			expect(await maxPixelDifference(page, closed, after)).toBe(0);
 		});
-	}
+		await expect(tag).toHaveClass(/is-open/);
+		const firstFrame = await page.screenshot({ clip });
+		expect(await maxPixelDifference(page, closed, firstFrame)).toBeLessThanOrEqual(6);
+
+		// Let it open, then close it from outside and let that finish.
+		await page.evaluate(() => document.getAnimations().forEach((a) => a.play()));
+		await animationsSettled(page);
+		await page.evaluate(() => document.body.click());
+		await expect(tag).not.toHaveClass(/is-open/);
+		await animationsSettled(page);
+
+		const after = await page.screenshot({ clip });
+		expect(await maxPixelDifference(page, closed, after)).toBe(0);
+	});
 });
 
 test.describe('3. hover', () => {
@@ -203,6 +176,23 @@ test.describe('3. hover', () => {
 		await expect(tag.locator('.dogtag__list li').nth(3)).toHaveClass(/is-current/);
 
 		await page.mouse.move(1150, 20, { steps: 5 });
+		await expect(tag).not.toHaveClass(/is-open/);
+	});
+});
+
+test.describe('3b. hover on a tablet', () => {
+	test('between md and lg, a mouse opens the compact badge and closes it on leaving', async ({
+		page,
+	}) => {
+		await page.setViewportSize({ width: 900, height: 1000 });
+		await openThread(page);
+
+		const tag = dogtag(page, postOf('sam_tk'), 'compact');
+		await expect(dogtag(page, postOf('sam_tk'))).toBeHidden();
+		await tag.locator('.dogtag__small:not(.dogtag__ghost)').hover();
+		await expect(tag).toHaveClass(/is-open/);
+
+		await page.mouse.move(880, 20, { steps: 5 });
 		await expect(tag).not.toHaveClass(/is-open/);
 	});
 });
@@ -295,29 +285,30 @@ test.describe('4. click, tap and keys', () => {
 	});
 });
 
-test.describe('4b. on a touch screen', () => {
-	test.use({ hasTouch: true, isMobile: true, viewport: PHONE });
+/** A description too long for the room the open tag first had. */
+const LONG_DESCRIPTION =
+	"The second-level costume accuracy award for their stormtrooper armour, judged by the Legion's detachment at a fitting, after a written submission with photographs of every piece.";
 
-	test('a tap opens the mirrored tag and a tap outside closes it', async ({ page }) => {
+test.describe('4c. a longer description', () => {
+	test('makes the open tag taller rather than being cut off', async ({ page }) => {
+		await updateType('Expert Infantry', { description: LONG_DESCRIPTION });
+		await page.setViewportSize(DESKTOP);
 		await openThread(page);
-		const tag = dogtag(page, postOf('sam_tk'), 'compact');
-		await tag.locator('.dogtag__small:not(.dogtag__ghost)').tap();
-		await expect(tag).toHaveClass(/is-open/);
-
-		// Opened leftwards from the hole, and on screen - measured once it has stopped
-		// swinging, since a rotated frame's box is wider.
+		const tag = dogtag(page, postOf('sam_tk'));
+		await tag.locator('.dogtag__small:not(.dogtag__ghost)').click();
 		await animationsSettled(page);
-		const panel = (await tag.locator('.dogtag__frame').boundingBox())!;
-		const small = (await tag.locator('.dogtag__small:not(.dogtag__ghost)').boundingBox())!;
-		expect(Math.abs(panel.x + panel.width - (small.x + small.width))).toBeLessThan(1.5);
-		expect(panel.x).toBeGreaterThanOrEqual(0);
+		const before = (await tag.locator('.dogtag__frame').boundingBox())!;
 
-		await tag.locator('.dogtag__list li').nth(2).tap();
-		await expect(tag.locator('.dogtag__list li').nth(2)).toHaveClass(/is-current/);
-		await expect(tag).toHaveClass(/is-open/);
-
-		await page.locator(`#pid_${postOf('plain')}`).tap();
-		await expect(tag).not.toHaveClass(/is-open/);
+		await tag.locator('.dogtag__list li').nth(2).click();
+		await expect(tag.locator('.dogtag__desc')).toHaveText(LONG_DESCRIPTION);
+		const frame = (await tag.locator('.dogtag__frame').boundingBox())!;
+		const desc = (await tag.locator('.dogtag__desc').boundingBox())!;
+		expect(frame.height).toBeGreaterThan(before.height);
+		expect(frame.y).toBeCloseTo(before.y, 1);
+		expect(desc.y + desc.height).toBeLessThanOrEqual(frame.y + frame.height);
+		expect(
+			await tag.locator('.dogtag__frame').evaluate((el) => el.scrollHeight <= el.clientHeight)
+		).toBe(true);
 	});
 });
 

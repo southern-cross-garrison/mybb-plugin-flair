@@ -65,14 +65,31 @@ export const TAG = {
 } as const;
 
 /**
- * The dog tag on a post, in the garrison theme: under the avatar at lg and up ('main'), in
- * the post header below lg ('compact').
+ * The dog tag on a post, in the garrison theme: under the avatar at lg and up ('main'), and
+ * below lg as a badge on the post header's avatar ('compact').
  */
 export const dogtag = (page: Page, pid: number, layout: 'main' | 'compact' = 'main'): Locator =>
 	page.locator(`#post_${pid} .dogtag--${layout}`);
 
 /** The dog tag on a profile. */
 export const profileDogtag = (page: Page): Locator => page.locator('.post-author .dogtag');
+
+/** Console errors and uncaught exceptions, collected for the whole test. */
+export function watchConsole(page: Page): string[] {
+	const errors: string[] = [];
+	page.on('console', (message) => {
+		if (message.type() === 'error') {
+			errors.push(message.text());
+		}
+	});
+	page.on('pageerror', (error) => errors.push(String(error)));
+	return errors;
+}
+
+/** Wait for the theme's web fonts, so screenshots are of the real tag. */
+export async function fontsReady(page: Page): Promise<void> {
+	await page.evaluate(() => document.fonts.ready.then(() => undefined));
+}
 
 /** Wait until every animation on the page has finished. */
 export async function animationsSettled(page: Page): Promise<void> {
@@ -86,6 +103,18 @@ export async function animationsSettled(page: Page): Promise<void> {
  * browser so the suite needs no image library. 0 is identical.
  */
 export async function maxPixelDifference(page: Page, a: Buffer, b: Buffer): Promise<number> {
+	return (await pixelDifference(page, a, b)).max;
+}
+
+/**
+ * How two PNGs differ: the largest difference in any colour channel, and the mean over
+ * every channel of every pixel. Different sizes count as the largest difference.
+ */
+export async function pixelDifference(
+	page: Page,
+	a: Buffer,
+	b: Buffer
+): Promise<{ max: number; mean: number }> {
 	return page.evaluate(
 		async ([first, second]) => {
 			const load = (data: string) =>
@@ -97,7 +126,7 @@ export async function maxPixelDifference(page: Page, a: Buffer, b: Buffer): Prom
 				});
 			const [x, y] = await Promise.all([load(first), load(second)]);
 			if (x.width !== y.width || x.height !== y.height) {
-				return 255;
+				return { max: 255, mean: 255 };
 			}
 			const pixels = (img: HTMLImageElement) => {
 				const canvas = document.createElement('canvas');
@@ -110,10 +139,13 @@ export async function maxPixelDifference(page: Page, a: Buffer, b: Buffer): Prom
 			const p = pixels(x);
 			const q = pixels(y);
 			let max = 0;
+			let sum = 0;
 			for (let i = 0; i < p.length; i++) {
-				max = Math.max(max, Math.abs(p[i] - q[i]));
+				const difference = Math.abs(p[i] - q[i]);
+				max = Math.max(max, difference);
+				sum += difference;
 			}
-			return max;
+			return { max, mean: sum / p.length };
 		},
 		[a.toString('base64'), b.toString('base64')]
 	);

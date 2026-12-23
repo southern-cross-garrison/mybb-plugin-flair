@@ -6,7 +6,7 @@ import { test, expect } from '../helpers/fixtures';
 import { loginToAdminCp } from '../helpers/auth';
 import { REPO_ROOT } from '../helpers/config';
 import { runPhp } from '../helpers/container';
-import { getSetting, query, queryOne, T } from '../helpers/db';
+import { execute, getSetting, query, queryOne, T } from '../helpers/db';
 
 const POSTBIT_EDIT = "<!--flair-->{$post['flair']}";
 const COMPACT_EDIT = "<!--flair-->{$post['flair_compact']}";
@@ -157,6 +157,41 @@ test.describe('activating', () => {
 		expect(await occurrences('postbit', scg, POSTBIT_EDIT)).toBe(1);
 		expect(await occurrences('postbit', scg, COMPACT_EDIT)).toBe(1);
 		expect(await occurrences('member_profile_avatar', scg, PROFILE_EDIT)).toBe(1);
+	});
+
+	test('a theme that moves its compact slot takes the dog tag with it, once', async () => {
+		// The garrison theme moved the compact slot from a column at the right of the post
+		// header onto the avatar. A set edited before the move still has the plugin's edit in
+		// the old column; re-applying the edits, as importing a theme does, leaves the
+		// variable in one place: after the slot, where it is now.
+		const scg = await scgTemplateSet();
+		const before = await queryOne<RowDataPacket>(
+			`SELECT tid, template FROM ${T('templates')} WHERE title = 'postbit' AND sid = ?`,
+			[scg]
+		);
+		const original = String(before!.template);
+		expect(original).toContain(`<div class="post-avatar-compact">`);
+
+		const stale = original.replace(
+			'<div  class="post_body',
+			`<div class="post-dogtag">${COMPACT_EDIT}</div>\n<div  class="post_body`
+		);
+		expect(stale.split(COMPACT_EDIT).length - 1).toBe(2);
+		await execute(`UPDATE ${T('templates')} SET template = ? WHERE tid = ?`, [stale, before!.tid]);
+		try {
+			await runPhp(`
+require_once MYBB_ROOT.'inc/plugins/flair/inc/flair_hooks.php';
+flair_admin_reapply_template_edits();
+echo "ok";
+`);
+			expect(await occurrences('postbit', scg, "{$post['flair_compact']}")).toBe(1);
+			expect(await occurrences('postbit', scg, COMPACT_SLOT + COMPACT_EDIT)).toBe(1);
+		} finally {
+			await execute(`UPDATE ${T('templates')} SET template = ? WHERE tid = ?`, [
+				original,
+				before!.tid,
+			]);
+		}
 	});
 
 	test('deactivating takes out only what it put in', async ({ page }) => {

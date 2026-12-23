@@ -14,3 +14,5 @@ node_modules/
 # repo (the reference GIFs alone are 12 MB).
 BRIEF.md
 reference/
+BRIEF-MOBILE.md
+reference-mobile/

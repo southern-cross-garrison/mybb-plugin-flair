@@ -103,7 +103,15 @@ function flair_render(array $member, $context, $uid_key, $layout)
     }
 
     // Every award is a row; only the first few are bars, so the small tag stays one line.
-    $shown_bars = $count > FLAIR_MAX_BARS ? FLAIR_BARS_WHEN_CUT : $count;
+    // The compact tag is a narrower badge and fits fewer.
+    if($layout === 'compact')
+    {
+        $shown_bars = $count > FLAIR_COMPACT_MAX_BARS ? FLAIR_COMPACT_BARS_WHEN_CUT : $count;
+    }
+    else
+    {
+        $shown_bars = $count > FLAIR_MAX_BARS ? FLAIR_BARS_WHEN_CUT : $count;
+    }
     if($count > $shown_bars)
     {
         $flair['more'] = $lang->sprintf($lang->flair_more, my_number_format($count - $shown_bars));

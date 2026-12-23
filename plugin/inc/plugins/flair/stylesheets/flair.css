@@ -294,47 +294,114 @@
 	min-height: 2.7em;
 }
 
+/* No grey flash over the tag when it is tapped: phones draw one over anything clickable. */
+.flair .dogtag__small,
+.flair .dogtag__frame,
+.flair .dogtag__list li {
+	-webkit-tap-highlight-color: transparent;
+}
+
 /* The compact tag (flair_compact on a post): a second copy for a theme that moves the
-   author column on narrow screens - the garrison theme puts it at the right of the post
-   header. It is mirrored: chain and hole on the right, and the open tag grows left and
-   down from there. PROPOSAL, not yet reviewed on a phone. */
+   author column on narrow screens. It is a small badge centred on the bottom edge of the
+   avatar, half on it and half below: the ID over the bars, the hole on the left and
+   vertically centred, no unit line and no chain. It follows the avatar in the flow and
+   is drawn up over the avatar's bottom edge, so a theme that sizes the avatar's box to its
+   contents can make the avatar as wide as the badge (the garrison theme's
+   .post-avatar-compact does).
+
+   Its layout differs from the open tag's header, so the two are not lined up as the main
+   tag's are. flair.js morphs one into the other instead: the frame grows from the badge's
+   box (its padding from zero, its corners from the badge's), a copy of the whole badge
+   (the ghost) fades out over it, and the open tag's header and hole fade in. The open tag
+   grows to the right from the badge's top-left corner; flair.js sets its width to fit the
+   post.
+
+   The badge is at least 60px and grows to fit a longer ID: a prefixed one (TK-41207)
+   needs about 70px. Past 76px the ID (a long username, say) ends in an ellipsis. */
+.flair.dogtag--compact {
+	--dogtag-shadow-small:
+		inset 0 1px 0 #fff, inset 0 0 0 3px rgba(255, 255, 255, 0.25), 0 1px 2px rgba(0, 0, 0, 0.16);
+	position: relative;
+	z-index: 5;
+	width: max-content;
+	margin: -13px auto 0;
+}
+
+/* Open, it lies over the posts below, their badges included. */
+.flair.dogtag--compact.is-open {
+	z-index: 40;
+}
+
 .flair.dogtag--compact .dogtag__chain {
-	margin-left: 85px;
-}
-.flair.dogtag--compact .dogtag__small {
-	padding: 7px 24px 8px 8px;
-}
-.flair.dogtag--compact .dogtag__hole {
-	left: auto;
-	right: 8.5px;
-}
-.flair.dogtag--compact .dogtag__panel {
-	left: auto;
-	right: 0;
-	width: min(252px, calc(100vw - 32px));
-	transform-origin: calc(100% - 13px) 10.5px;
-}
-.flair.dogtag--compact .dogtag__frame {
-	padding: 7px 24px 9px 11px;
-	margin-left: auto;
-}
-.flair.dogtag--compact .dogtag__ghost {
-	left: auto;
-	right: -1px;
-}
-.flair.dogtag--compact .dogtag__small,
-.flair.dogtag--compact .dogtag__head {
-	align-items: flex-end;
-	text-align: right;
-}
-.flair.dogtag--compact .dogtag__head .dogtag__unit {
-	display: flex;
-	flex-direction: column;
-	align-items: flex-end;
-	gap: 3px;
-}
-.flair.dogtag--compact .dogtag__sep {
 	display: none;
+}
+
+.flair.dogtag--compact .dogtag__small {
+	width: max-content;
+	min-width: 60px;
+	max-width: 76px;
+	margin: 0;
+	gap: 2px;
+	padding: 4px 5px 5px 15px;
+	border-radius: 8px;
+	box-shadow: var(--dogtag-shadow-small);
+}
+
+.flair.dogtag--compact .dogtag__small:hover {
+	box-shadow: var(--dogtag-shadow-small);
+}
+
+.flair.dogtag--compact .dogtag__small .dogtag__hole {
+	left: 5px;
+	top: 50%;
+	width: 6px;
+	height: 6px;
+	margin-top: -3px;
+}
+
+/* A username in place of an ID ends in an ellipsis rather than widening the badge. */
+.flair.dogtag--compact .dogtag__small .dogtag__id {
+	max-width: 100%;
+	font-size: 9.5px;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.flair.dogtag--compact .dogtag__small .dogtag__unit {
+	display: none;
+}
+
+.flair.dogtag--compact .dogtag__small .dogtag__bars {
+	margin-top: 0;
+}
+
+.flair.dogtag--compact .dogtag__small .dogtag-bar {
+	width: 4.2px;
+	height: 3.4px;
+}
+
+.flair.dogtag--compact .dogtag__small .dogtag__more {
+	font-size: 6px;
+}
+
+.flair.dogtag--compact .dogtag__panel {
+	top: 0;
+	left: 0;
+	width: 300px;
+}
+
+/* The ghost is the whole badge, hole and ID included, on the frame's top-left corner; the
+   growing frame under it is the badge's steel. It is sized by the badge's own rule above
+   (max-content), not by the frame, which starts no wider than the badge. */
+.flair.dogtag--compact .dogtag__ghost--full {
+	background: none;
+	border-color: transparent;
+	box-shadow: none;
+}
+
+.flair.dogtag--compact .dogtag__ghost--full .dogtag__hole,
+.flair.dogtag--compact .dogtag__ghost--full .dogtag__id {
+	visibility: visible;
 }
 
 /* The grant page. */

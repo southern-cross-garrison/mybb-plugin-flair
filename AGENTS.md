@@ -31,7 +31,8 @@
 - `test-forum/` is a disposable MyBB tree (gitignored), built by `scripts/bootstrap.sh`.
 - `tests/` is the Playwright end-to-end suite. `scripts/` holds the environment tooling.
 - `BRIEF.md` and `reference/`, where a checkout has them (they are gitignored), are the
-  original brief and the dog tag reference.
+  original brief and the dog tag reference; `BRIEF-MOBILE.md` and `reference-mobile/` are
+  the phone layout's (the compact badge on the avatar).
 - The dog tag is the plugin's own: the theme repo, `../mybb-custom-theme`, only leaves
   slot comments where it hangs (`<!--flair-slot:post-->`, `<!--flair-slot:post-compact-->`,
   `<!--flair-slot:profile-->`) and lays out the post around it.
@@ -120,6 +121,8 @@ After changing the theme with `THEME_LOCAL_DIR` set, re-import it the same way:
   closure that takes `$db`). Once released, never edit the `CREATE TABLE`s in
   `flair_install.php`. Guard every step in an upgrade so it can run twice. Add a table an
   upgrade creates to `flair_plugin_tables()`, so uninstall drops it.
+- The suite has two Playwright projects: `chromium` (desktop) and `phone` (390 by 844, touch),
+  which runs only `*.phone.spec.ts`. `pnpm test` runs both; `--project=phone` runs one.
 - The suite holds a lock (`.devenv/suite.lock`) while it runs. Never delete it. Never run
   `db-restore.sh`, `db-snapshot.sh` or `provision.php` while a run holds it: each one pulls
   the database out from under the run.

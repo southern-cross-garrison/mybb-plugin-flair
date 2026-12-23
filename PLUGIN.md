@@ -193,16 +193,40 @@ activation:
 
 A slot is an HTML comment, so a theme with slots works the same with the plugin
 deactivated or never installed: nothing shows. The SCG theme puts its post slot beside the
-avatar, its compact slot in the post's header for phones, and hides the member's ID
+avatar, its compact slot on the post header's avatar for phones, and hides the member's ID
 profile field on a post that has a dog tag, since the tag shows it.
+
+The compact tag is a small badge that follows the avatar in the flow and is drawn up 13px
+over its bottom edge; a tap grows it into the same open tag. The SCG theme wraps the avatar
+and the slot in one box, sized to the badge, and scales the avatar to the badge's width:
+
+```html
+<div class="post-avatar-compact">{$post['useravatar']}<!--flair-slot:post-compact--></div>
+```
+
+```css
+.post-avatar-compact:has(.flair) {
+	display: flex;
+	flex-direction: column;
+	width: max-content;
+}
+.post-avatar-compact:has(.flair) > div:not(.flair) {
+	contain: inline-size;
+}
+.post-avatar-compact:has(.flair) .author_avatar img {
+	width: 100%;
+	height: auto;
+	aspect-ratio: 1;
+}
+```
 
 The variables, for a theme that places them itself:
 
-| Variable                   | Where                                                                                        |
-| -------------------------- | -------------------------------------------------------------------------------------------- |
-| `{$post['flair']}`         | Any postbit template evaluated after the `postbit` hook                                      |
-| `{$post['flair_compact']}` | The same flair a second time, for a second, smaller placement (the SCG theme's phone layout) |
-| `{$memprofile['flair']}`   | `member_profile` and the templates it includes                                               |
+| Variable                   | Where                                                                                 |
+| -------------------------- | ------------------------------------------------------------------------------------- |
+| `{$post['flair']}`         | Any postbit template evaluated after the `postbit` hook                               |
+| `{$post['flair_compact']}` | The same flair a second time, as a badge on the avatar (the SCG theme's phone layout) |
+| `{$memprofile['flair']}`   | `member_profile` and the templates it includes                                        |
 
 **`postbit_avatar` can't show flair.** MyBB evaluates `postbit_avatar` before the
 `postbit` hook runs, so `{$post['flair']}` is still empty there, and on PHP 8 it logs a
@@ -233,20 +257,20 @@ The templates are:
 
 The wrapper templates get `$flair`:
 
-| Key           | Holds                                                        |
-| ------------- | ------------------------------------------------------------ |
-| `id`          | The ID as shown (`TK-41207`), or the username                |
-| `id_url`      | Where it links                                               |
-| `id_kind`     | `id` or `name`                                               |
-| `unit`        | The unit line                                                |
-| `count`       | How many honours                                             |
-| `count_label` | `8 honours`                                                  |
-| `label`       | `TK-41207, 8 honours`, for an `aria-label`                   |
-| `bars`        | Up to 8 bars; with 9 or more, 6 bars and `more`              |
-| `more`        | `+4`, or empty                                               |
-| `rows`        | Every honour, as `flair_item_row`s                           |
-| `uid_key`     | A unique id for the element (`flair-12`, `flair-12-compact`) |
-| `layout`      | `main` or `compact`                                          |
+| Key           | Holds                                                                                                   |
+| ------------- | ------------------------------------------------------------------------------------------------------- |
+| `id`          | The ID as shown (`TK-41207`), or the username                                                           |
+| `id_url`      | Where it links                                                                                          |
+| `id_kind`     | `id` or `name`                                                                                          |
+| `unit`        | The unit line                                                                                           |
+| `count`       | How many honours                                                                                        |
+| `count_label` | `8 honours`                                                                                             |
+| `label`       | `TK-41207, 8 honours`, for an `aria-label`                                                              |
+| `bars`        | Up to 8 bars; with 9 or more, 6 bars and `more` (`compact`: up to 6; with 7 or more, 5 bars and `more`) |
+| `more`        | `+4`, or empty                                                                                          |
+| `rows`        | Every honour, as `flair_item_row`s                                                                      |
+| `uid_key`     | A unique id for the element (`flair-12`, `flair-12-compact`)                                            |
+| `layout`      | `main` or `compact`                                                                                     |
 
 The item templates get `$flair_item`:
 

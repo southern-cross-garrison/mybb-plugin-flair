@@ -17,6 +17,10 @@ define('FLAIR_MAX_BARS', 8);
 /** ...and past that, this many bars and a "+N" for the rest. */
 define('FLAIR_BARS_WHEN_CUT', 6);
 
+/** The compact tag, a badge on a phone's avatar, fits fewer: up to six, or five and "+N". */
+define('FLAIR_COMPACT_MAX_BARS', 6);
+define('FLAIR_COMPACT_BARS_WHEN_CUT', 5);
+
 /** The longest name, description and note, in characters, matching their columns. */
 define('FLAIR_NAME_MAX', 50);
 define('FLAIR_TEXT_MAX', 255);

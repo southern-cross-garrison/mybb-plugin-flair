@@ -39,5 +39,19 @@ export default defineConfig({
 		reducedMotion: 'reduce',
 	},
 
-	projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
+	projects: [
+		{ name: 'chromium', use: { ...devices['Desktop Chrome'] }, testIgnore: /\.phone\.spec\.ts$/ },
+		// The dog tag on a phone: the garrison theme's compact badge, tapped rather than
+		// hovered. A phone's width and a touch screen, in the same Chromium.
+		{
+			name: 'phone',
+			use: {
+				...devices['Desktop Chrome'],
+				viewport: { width: 390, height: 844 },
+				hasTouch: true,
+				isMobile: true,
+			},
+			testMatch: /\.phone\.spec\.ts$/,
+		},
+	],
 });

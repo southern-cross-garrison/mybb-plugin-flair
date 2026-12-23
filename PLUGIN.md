@@ -181,7 +181,9 @@ which opens into the full list. Its templates, stylesheet (`flair.css`), script
 Activating adds the flair to every template set:
 
 - `{$post['flair']}` to `postbit` and `postbit_classic`, after the theme's
-  `<!--flair-slot:post-->` comment, or else after `{$post['user_details']}`;
+  `<!--flair-slot:post-->` comment. A theme without one gets it under the avatar:
+  `{$post['useravatar']}` is wrapped in a `<div class="flair-avatar">` with the flair at its
+  foot. A theme that shows no avatar gets it after `{$post['user_details']}`;
 - `{$post['flair_compact']}` after `<!--flair-slot:post-compact-->`, only where a theme has
   that slot;
 - `{$memprofile['flair']}` after `<!--flair-slot:profile-->` in `member_profile_avatar` or

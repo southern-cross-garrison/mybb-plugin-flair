@@ -25,6 +25,11 @@ define('FLAIR_TEMPLATE_PREFIX', 'flair_');
  */
 define('FLAIR_POSTBIT_VARIABLE', "{\$post['flair']}");
 define('FLAIR_POSTBIT_EDIT', "<!--flair-->{\$post['flair']}");
+define('FLAIR_AVATAR_VARIABLE', "{\$post['useravatar']}");
+define('FLAIR_AVATAR_OPEN', "<!--flair--><div class=\"flair-avatar\">");
+// Marked at the end too: a theme's own </div> can follow the flair in its slot, and taking
+// this edit out must never match that one.
+define('FLAIR_AVATAR_CLOSE', FLAIR_POSTBIT_EDIT . "</div><!--/flair-avatar-->");
 define('FLAIR_COMPACT_VARIABLE', "{\$post['flair_compact']}");
 define('FLAIR_COMPACT_EDIT', "<!--flair-->{\$post['flair_compact']}");
 define('FLAIR_PROFILE_VARIABLE', "{\$memprofile['flair']}");
@@ -184,7 +189,10 @@ function flair_template_copies($title)
  * MyBB's find_replace_templatesets() would edit every set alike. A theme that places the
  * variable itself would then show the flair twice, so each set is judged on its own.
  *
- * @param array $places array(array(title, array(anchor, ...)), ...)
+ * An anchor given as a key, with array(before, after) as its value, is wrapped in those
+ * two pieces instead of being followed by $insert.
+ *
+ * @param array $places array(array(title, array(anchor, ... or anchor => array(before, after))), ...)
  * @param string $insert
  * @param string $variable What a set that places the flair itself contains.
  */
@@ -221,16 +229,17 @@ function flair_insert_into_template_sets(array $places, $insert, $variable)
                 continue;
             }
 
-            foreach($anchors as $anchor)
+            foreach($anchors as $key => $value)
             {
+                list($anchor, $before, $after) = is_array($value) ? array($key, $value[0], $value[1]) : array($value, '', $insert);
+
                 $at = strpos($template, $anchor);
                 if($at === false)
                 {
                     continue;
                 }
 
-                $at += strlen($anchor);
-                flair_save_template_copy($copies[$title], $title, $sid, substr($template, 0, $at) . $insert . substr($template, $at));
+                flair_save_template_copy($copies[$title], $title, $sid, substr_replace($template, $before . $anchor . $after, $at, strlen($anchor)));
                 continue 3;
             }
         }
@@ -269,10 +278,12 @@ function flair_save_template_copy(array $copies, $title, $sid, $template)
  * Put the flair into every theme's templates that does not place it itself.
  *
  * Where a theme has left a slot comment (FLAIR_SLOT_*), the flair goes there. Otherwise,
- * on posts it goes at the end of the author's details, after {$post['user_details']} -
- * in MyBB's own postbit that is the right-hand column of the author bar, and in the
- * classic postbit the foot of the author column - and on profiles under the member's
- * stars, after {$userstars}. A theme with neither anchor gets it after the avatar.
+ * on posts it hangs under the avatar: {$post['useravatar']} is wrapped in a column of the
+ * plugin's own (.flair-avatar, laid out in flair.css) with the flair at its foot. The
+ * wrapper is needed because MyBB floats the avatar and the author's name side by side, and
+ * a tag between the two would push the name down. A theme that doesn't show the avatar
+ * gets the flair after {$post['user_details']}. On profiles it goes under the member's
+ * stars, after {$userstars}, or else after the avatar.
  *
  * Not into postbit_avatar: MyBB draws that before the postbit hook runs, so the flair is
  * not set yet when it is drawn. A theme that wants it by the avatar leaves the slot beside
@@ -287,7 +298,11 @@ function flair_apply_template_edits()
     foreach(array('postbit', 'postbit_classic') as $title)
     {
         flair_insert_into_template_sets(
-            array(array($title, array(FLAIR_SLOT_POST, "{\$post['user_details']}", "{\$post['useravatar']}"))),
+            array(array($title, array(
+                FLAIR_SLOT_POST,
+                FLAIR_AVATAR_VARIABLE => array(FLAIR_AVATAR_OPEN, FLAIR_AVATAR_CLOSE),
+                "{\$post['user_details']}",
+            ))),
             FLAIR_POSTBIT_EDIT,
             FLAIR_POSTBIT_VARIABLE
         );
@@ -317,7 +332,8 @@ function flair_revert_template_edits()
 {
     require_once MYBB_ROOT . "inc/adminfunctions_templates.php";
 
-    $edits = array(FLAIR_POSTBIT_EDIT, FLAIR_COMPACT_EDIT, FLAIR_PROFILE_EDIT);
+    // The avatar's wrapper before the bare edit, which its closing half contains.
+    $edits = array(FLAIR_AVATAR_OPEN, FLAIR_AVATAR_CLOSE, FLAIR_POSTBIT_EDIT, FLAIR_COMPACT_EDIT, FLAIR_PROFILE_EDIT);
     foreach(explode(',', FLAIR_EDITED_TEMPLATES) as $title)
     {
         foreach($edits as $edit)

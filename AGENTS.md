@@ -86,7 +86,9 @@ After changing the theme with `THEME_LOCAL_DIR` set, re-import it the same way:
 - The template edits mark what they add with `<!--flair-->` and revert by removing exactly
   that. They go after a theme's slot comment where there is one, and a template set that
   already has the variable is skipped (`flair_insert_into_template_sets()`). Never revert
-  by removing the bare variable: that would strip a theme's own placement. Importing or
+  by removing the bare variable: that would strip a theme's own placement. Without a slot,
+  a post's avatar is wrapped in `.flair-avatar`, an edit in two halves
+  (`FLAIR_AVATAR_OPEN`, `FLAIR_AVATAR_CLOSE`), each reverted on its own. Importing or
   upgrading a theme re-applies them (`flair_admin_reapply_template_edits()`).
 - `insert_query()`/`update_query()` quote values but don't escape them. Every string from
   input or from board data goes through `$db->escape_string()`.

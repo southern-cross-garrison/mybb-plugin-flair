@@ -17,7 +17,7 @@ import { onDefaultTheme, openProfile, openThread, postFlair, TAG } from '../help
 /**
  * The plugin's own rendering - the dog tag, with its stylesheet and script - on a theme
  * that knows nothing of it: MyBB's Default theme, which leaves no slots, so the template
- * edits put {$post['flair']} after the author's details. The garrison theme's placement,
+ * edits put {$post['flair']} under the avatar. The garrison theme's placement,
  * and how the tag behaves, are theme-dogtag.spec.ts.
  */
 test.describe('on posts', () => {
@@ -84,6 +84,64 @@ test.describe('on posts', () => {
 			await expect(flair).not.toHaveClass(/is-open/);
 		});
 	});
+
+	for (const classic of [false, true]) {
+		test(`it hangs under the avatar and opens over the post, uncut (${classic ? 'classic' : 'standard'} postbit)`, async ({
+			page,
+		}) => {
+			await loginAs(page, 'trooper1');
+			await onDefaultTheme(
+				'trooper1',
+				async () => {
+					await openThread(page);
+					const post = page.locator(`#post_${postOf('sam_tk')}`);
+					const flair = postFlair(page, postOf('sam_tk'));
+					const small = flair.locator('button.dogtag__small:not(.dogtag__ghost)');
+
+					const avatar = (await post.locator('.author_avatar').boundingBox())!;
+					const name = (await post.locator('.author_information').boundingBox())!;
+					const tag = (await small.boundingBox())!;
+					const chain = (await flair.locator('.dogtag__chain').boundingBox())!;
+					// The chain runs from the foot of the avatar to the tag.
+					expect(Math.abs(chain.y - (avatar.y + avatar.height))).toBeLessThan(1);
+					expect(tag.y).toBeGreaterThan(chain.y);
+					expect(tag.y).toBeLessThan(chain.y + chain.height);
+					expect(tag.x).toBeGreaterThanOrEqual(avatar.x - 1);
+					if (!classic) {
+						// The name keeps its place beside the avatar.
+						expect(Math.abs(name.y - avatar.y)).toBeLessThan(2);
+						expect(name.x).toBeGreaterThanOrEqual(avatar.x + avatar.width);
+					}
+
+					const height = (await post.boundingBox())!.height;
+					await small.click();
+					await expect(flair).toHaveClass(/is-open/);
+					expect((await post.boundingBox())!.height).toBe(height);
+
+					// Taller than the space under it in the author bar, yet on top at every corner.
+					const frame = flair.locator('.dogtag__frame');
+					const box = (await frame.boundingBox())!;
+					const bar = (await post.locator('.post_author').boundingBox())!;
+					const outside = classic
+						? box.x + box.width > bar.x + bar.width
+						: box.y + box.height > bar.y + bar.height;
+					expect(outside).toBe(true);
+					const onTop = await frame.evaluate((el) => {
+						el.scrollIntoView({ block: 'center' });
+						const r = el.getBoundingClientRect();
+						return [
+							[r.left + 12, r.top + 12],
+							[r.right - 12, r.top + 12],
+							[r.left + 12, r.bottom - 12],
+							[r.right - 12, r.bottom - 12],
+						].map(([x, y]) => el.contains(document.elementFromPoint(x, y)));
+					});
+					expect(onTop).toEqual([true, true, true, true]);
+				},
+				{ classic }
+			);
+		});
+	}
 
 	test('nine or more honours draw six bars and a count of the rest, but list them all', async ({
 		page,

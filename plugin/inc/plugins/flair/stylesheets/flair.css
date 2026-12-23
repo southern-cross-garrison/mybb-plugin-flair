@@ -425,6 +425,35 @@
 	visibility: visible;
 }
 
+/* Under the avatar in a theme with no slot for the tag, MyBB's own included: a column the
+   template edit puts round the avatar (flair_apply_template_edits()). It floats where the
+   avatar did, so the member's name still sits beside it; the classic postbit centres the
+   avatar in a column of its own, and the tag with it. */
+.post .post_author .flair-avatar {
+	float: left;
+}
+
+.post .post_author .flair-avatar .flair.dogtag {
+	clear: left; /* the avatar inside is floated too: start below it */
+}
+
+.post.classic .post_author .flair-avatar {
+	float: none;
+}
+
+.post.classic .post_author .flair-avatar .flair.dogtag {
+	margin: -8px auto 0; /* the gap MyBB leaves under the avatar, so the chain meets it */
+}
+
+/* MyBB hides a post's overflow only to contain its floats, but that cuts the open tag off
+   at the foot of the author bar. flow-root contains them without clipping, so the tag lies
+   over the post and the ones below. */
+.post:has(.flair-avatar .flair.dogtag),
+.post .post_author:has(.flair-avatar .flair.dogtag) {
+	display: flow-root;
+	overflow: visible;
+}
+
 /* The grant page. */
 .flair-manage__label {
 	margin-right: 0.3em;

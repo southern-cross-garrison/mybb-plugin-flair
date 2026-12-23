@@ -9,6 +9,8 @@ import { runPhp } from '../helpers/container';
 import { execute, getSetting, query, queryOne, T } from '../helpers/db';
 
 const POSTBIT_EDIT = "<!--flair-->{$post['flair']}";
+/** Where a theme leaves no slot: the avatar, wrapped with the dog tag at its foot. */
+const AVATAR_EDIT = `<!--flair--><div class="flair-avatar">{$post['useravatar']}${POSTBIT_EDIT}</div><!--/flair-avatar-->`;
 const COMPACT_EDIT = "<!--flair-->{$post['flair_compact']}";
 const PROFILE_EDIT = "<!--flair-->{$memprofile['flair']}";
 
@@ -124,6 +126,8 @@ test.describe('activating', () => {
 		const sid = await defaultTemplateSet();
 		expect(await occurrences('postbit', sid, POSTBIT_EDIT)).toBe(1);
 		expect(await occurrences('postbit_classic', sid, POSTBIT_EDIT)).toBe(1);
+		expect(await occurrences('postbit', sid, AVATAR_EDIT)).toBe(1);
+		expect(await occurrences('postbit_classic', sid, AVATAR_EDIT)).toBe(1);
 		expect(await occurrences('member_profile', sid, PROFILE_EDIT)).toBe(1);
 		// MyBB's templates have no phone layout to fill.
 		expect(await occurrences('postbit', sid, COMPACT_EDIT)).toBe(0);
@@ -131,7 +135,24 @@ test.describe('activating', () => {
 		// Activating again adds nothing more.
 		await runPhp(`require_once MYBB_ROOT.'inc/plugins/flair.php'; flair_activate(); echo "ok";`);
 		expect(await occurrences('postbit', sid, POSTBIT_EDIT)).toBe(1);
+		expect(await occurrences('postbit', sid, '<!--flair-->')).toBe(2);
 		expect(await occurrences('member_profile', sid, PROFILE_EDIT)).toBe(1);
+	});
+
+	test('activating over a version that put it after the details moves it to the avatar', async () => {
+		const sid = await defaultTemplateSet();
+		const row = await queryOne<RowDataPacket>(
+			`SELECT tid, template FROM ${T('templates')} WHERE title = 'postbit' AND sid = ?`,
+			[sid]
+		);
+		const old = String(row!.template)
+			.replace(AVATAR_EDIT, "{$post['useravatar']}")
+			.replace("{$post['user_details']}", `{$post['user_details']}${POSTBIT_EDIT}`);
+		await execute(`UPDATE ${T('templates')} SET template = ? WHERE tid = ?`, [old, row!.tid]);
+
+		await runPhp(`require_once MYBB_ROOT.'inc/plugins/flair.php'; flair_activate(); echo "ok";`);
+		expect(await occurrences('postbit', sid, AVATAR_EDIT)).toBe(1);
+		expect(await occurrences('postbit', sid, POSTBIT_EDIT)).toBe(1);
 	});
 
 	test("fills the SCG theme's slots, once each", async () => {
@@ -157,6 +178,44 @@ test.describe('activating', () => {
 		expect(await occurrences('postbit', scg, POSTBIT_EDIT)).toBe(1);
 		expect(await occurrences('postbit', scg, COMPACT_EDIT)).toBe(1);
 		expect(await occurrences('member_profile_avatar', scg, PROFILE_EDIT)).toBe(1);
+	});
+
+	test("activating again and deactivating leave a theme's own markup alone", async () => {
+		// The SCG theme closes its author column straight after the slot, so its own </div>
+		// follows the flair. Taking the edits out once took that </div> with them.
+		const template = async (title: string, sid: number): Promise<string> => {
+			const row = await queryOne<RowDataPacket>(
+				`SELECT template FROM ${T('templates')} WHERE title = ? AND sid = ?`,
+				[title, sid]
+			);
+			return String(row!.template);
+		};
+		const sets = [await defaultTemplateSet(), await scgTemplateSet()];
+		const read = async () =>
+			Object.fromEntries(
+				await Promise.all(
+					sets.flatMap((sid) =>
+						['postbit', 'postbit_classic'].map(async (title) => [
+							`${title} ${sid}`,
+							await template(title, sid),
+						])
+					)
+				)
+			) as Record<string, string>;
+
+		const before = await read();
+		for (const [name, text] of Object.entries(before)) {
+			expect(text.split('<div').length, name).toBe(text.split('</div>').length);
+		}
+		await runPhp(`require_once MYBB_ROOT.'inc/plugins/flair.php'; flair_activate(); echo "ok";`);
+		expect(await read()).toEqual(before);
+
+		await runPhp(`require_once MYBB_ROOT.'inc/plugins/flair.php'; flair_deactivate(); echo "ok";`);
+		for (const [name, text] of Object.entries(await read())) {
+			expect(text, name).not.toContain('<!--flair-->');
+			expect(text.split('<div').length, name).toBe(text.split('</div>').length);
+		}
+		expect(await template('postbit', sets[1])).toContain(`${POST_SLOT}</div>`);
 	});
 
 	test('a theme that moves its compact slot takes the dog tag with it, once', async () => {
@@ -202,6 +261,7 @@ echo "ok";
 
 		expect(await occurrences('postbit', sid, POSTBIT_EDIT)).toBe(0);
 		expect(await occurrences('postbit', sid, "{$post['flair']}")).toBe(0);
+		expect(await occurrences('postbit', sid, 'flair-avatar')).toBe(0);
 		expect(await occurrences('member_profile', sid, PROFILE_EDIT)).toBe(0);
 		for (const title of ['postbit', 'postbit_classic', 'member_profile_avatar']) {
 			expect(await occurrences(title, scg, '<!--flair-->'), title).toBe(0);

@@ -76,7 +76,7 @@ function flair_info()
         "website"       => "https://github.com/southern-cross-garrison/mybb-plugin-flair",
         "author"        => "Kevin Brown (TK-33151)",
         "authorsite"    => "https://www.501scg.org/",
-        "version"       => "1.1.0",
+        "version"       => "1.2.0",
         "guid"          => "b6d3f1c2-7e4a-4f5b-9a61-2c8d0e7f4a19",
         "codename"      => "flair",
         "compatibility" => "18*"

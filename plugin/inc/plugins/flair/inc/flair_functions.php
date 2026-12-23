@@ -25,6 +25,9 @@ define('FLAIR_COMPACT_BARS_WHEN_CUT', 5);
 define('FLAIR_NAME_MAX', 50);
 define('FLAIR_TEXT_MAX', 255);
 
+/** The most letters a member's garrison can have, matching users.flair_garrison. */
+define('FLAIR_GARRISON_MAX', 5);
+
 /** The earliest year flair can be dated to: the year the 501st was founded. */
 define('FLAIR_FIRST_YEAR', 1997);
 
@@ -728,6 +731,69 @@ function flair_id_url($link_id)
 
     // Printed as an href: nothing but a web link, whatever the setting was set to.
     return preg_match('#^https?://#i', $url) ? $url : '';
+}
+
+/**
+ * A member's garrison letters as they are stored: upper case, 2 to 5 letters or digits, or
+ * '' for the board's own.
+ *
+ * @param string $letters As typed.
+ * @return string|null Null if they are not letters a tag can carry.
+ */
+function flair_clean_garrison($letters)
+{
+    $letters = strtoupper(trim((string)$letters));
+    if($letters === '')
+    {
+        return '';
+    }
+
+    return preg_match('/^[A-Z0-9]{2,' . FLAIR_GARRISON_MAX . '}$/D', $letters) ? $letters : null;
+}
+
+/**
+ * The line under a member's ID: the unit line setting, with the member's own garrison
+ * letters, if they have any, in place of the board's.
+ *
+ * The board's letters are what the setting has before its first "·" (SCG · 501ST), or its
+ * first word if it has none.
+ *
+ * @param array $member Their users row.
+ * @return string Not escaped.
+ */
+function flair_unit_line(array $member)
+{
+    global $mybb;
+
+    $unit = isset($mybb->settings['flair_unit']) ? trim($mybb->settings['flair_unit']) : '';
+
+    // Not set at all until the upgrade that adds the column has run.
+    $garrison = isset($member['flair_garrison']) ? (string)$member['flair_garrison'] : '';
+    if($garrison === '')
+    {
+        return $unit;
+    }
+
+    $end = strpos($unit, '·');
+    if($end === false)
+    {
+        $end = strcspn($unit, ' ');
+    }
+
+    return $garrison . substr($unit, strlen(rtrim(substr($unit, 0, $end))));
+}
+
+/**
+ * Save a member's garrison letters.
+ *
+ * @param int $uid
+ * @param string $garrison As flair_clean_garrison() returns them.
+ */
+function flair_save_garrison($uid, $garrison)
+{
+    global $db;
+
+    $db->update_query("users", array('flair_garrison' => $db->escape_string($garrison)), "uid = " . (int)$uid);
 }
 
 /**

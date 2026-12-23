@@ -460,16 +460,78 @@ function flair_admin_user_tab(&$tabs)
 }
 
 /**
- * The Flair tab's contents: what the member holds, and a link to change it.
+ * Whether this request is a member's Admin CP page being saved with the garrison field on
+ * it.
  *
- * It sits inside the member's edit form, so it is a read-only list and a link - a form of
- * its own here would be a form inside a form.
+ * @return bool
+ */
+function flair_admin_user_garrison_posted()
+{
+    global $mybb;
+
+    return $mybb->request_method === 'post' && $mybb->get_input('module') === 'user-users'
+        && $mybb->get_input('action') === 'edit' && isset($mybb->input['flair_garrison']);
+}
+
+/**
+ * Refuse garrison letters a tag can't carry, with the form's other errors.
+ *
+ * Hooks: datahandler_user_validate
+ *
+ * @param UserDataHandler $handler
+ */
+function flair_admin_user_validate(&$handler)
+{
+    global $mybb, $lang;
+
+    if(!flair_admin_user_garrison_posted())
+    {
+        return;
+    }
+
+    require_once MYBB_ROOT . "inc/plugins/flair/inc/flair_functions.php";
+
+    if(flair_clean_garrison($mybb->get_input('flair_garrison')) === null)
+    {
+        $lang->load('config_flair', false, true);
+
+        // An error code the handler has no wording for is shown as it is.
+        $handler->set_error($lang->flair_error_bad_garrison);
+    }
+}
+
+/**
+ * Save the garrison letters with the rest of the member.
+ *
+ * Hooks: admin_user_users_edit_commit_start
+ */
+function flair_admin_user_save()
+{
+    global $mybb, $user;
+
+    if(!flair_admin_user_garrison_posted())
+    {
+        return;
+    }
+
+    require_once MYBB_ROOT . "inc/plugins/flair/inc/flair_functions.php";
+
+    flair_save_garrison($user['uid'], (string)flair_clean_garrison($mybb->get_input('flair_garrison')));
+}
+
+/**
+ * The Flair tab's contents: the member's garrison letters, what they hold, and a link to
+ * change it.
+ *
+ * It sits inside the member's edit form. The letters are a field of that form, saved with
+ * it; what they hold is a read-only list and a link, as a form of its own here would be a
+ * form inside a form.
  *
  * Hooks: admin_user_users_edit_graph
  */
 function flair_admin_user_tab_content()
 {
-    global $lang, $user;
+    global $lang, $user, $form, $mybb;
 
     require_once MYBB_ROOT . "inc/plugins/flair/inc/flair_functions.php";
 
@@ -477,6 +539,21 @@ function flair_admin_user_tab_content()
     $uid = (int)$user['uid'];
 
     echo "<div id=\"tab_flair\">\n";
+
+    // Missing until the plugin has been activated again after an upgrade.
+    if(isset($user['flair_garrison']))
+    {
+        // MyBB fills the input from the member's row, or leaves it as posted when
+        // something on the form was refused.
+        $container = new FormContainer($lang->flair_garrison);
+        $container->output_row(
+            $lang->flair_garrison,
+            $lang->flair_garrison_desc,
+            $form->generate_text_box('flair_garrison', $mybb->get_input('flair_garrison'), array('id' => 'flair_garrison', 'maxlength' => FLAIR_GARRISON_MAX)),
+            'flair_garrison'
+        );
+        $container->end();
+    }
 
     $table = new Table;
     $table->construct_header($lang->flair_type);

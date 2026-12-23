@@ -302,7 +302,7 @@ function flair_install_settings()
         array(
             "name"        => "flair_unit",
             "title"       => "Unit line",
-            "description" => "The line under the ID, naming the unit the board belongs to.",
+            "description" => "The line under the ID, naming the unit the board belongs to. A member can be given their own letters in place of the ones before the · under Configuration -> Flair -> Member's Flair.",
             "optionscode" => "text",
             "value"       => "SCG · 501ST",
             "disporder"   => 4,

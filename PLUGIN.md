@@ -59,7 +59,7 @@ activating again brings it all back.
 Uninstalling removes everything:
 
 - the tables, and so every award ever granted;
-- the settings and the group permission;
+- the settings, the group permission and members' garrison letters;
 - the templates, including any copy a theme has made of them, and the flair it added to
   your themes' templates;
 - the stylesheet.
@@ -121,6 +121,20 @@ Below it are the flair their groups give them, each linked to the holders page w
 changed.
 The same list is on the member's own page in the Admin CP (Users & Groups -> Users ->
 edit), on the Flair tab, with a link here.
+
+### A member's garrison letters
+
+A tag's unit line starts with the board's own garrison (`SCG · 501ST`). To give a member of
+another garrison their own letters (`RBG · 501ST`), fill in **Garrison letters** in either
+place:
+
+- **Member's Flair**, under Configuration -> Flair;
+- the **Flair** tab of the member's own page (Users & Groups -> Users -> edit), saved with
+  the rest of the page.
+
+They are 2 to 5 letters or digits, saved in upper case. Leave the box empty to go back to
+the board's. They replace what the **Unit line** setting has before its first `·`, or its
+first word if it has no `·`; the rest of the line stays.
 
 Everything done in the Admin CP is in the administrator log.
 

@@ -112,6 +112,9 @@ After changing the theme with `THEME_LOCAL_DIR` set, re-import it the same way:
   members' awards. Rebuild it (`flair_rebuild_cache()`) after changing any of them;
   `flair_grant_groups()` and `flair_revoke_groups()` do. Tests that change the tables
   directly call `rebuildFlairCache()` (`grantGroup()` does).
+- A member's garrison letters are `users.flair_garrison`, which every post and profile row
+  already carries. `flair_unit_line()` puts them in the unit line. The per-test reset
+  doesn't cover the column.
 - A member's group flair comes from their `usergroup` and `additionalgroups`, which every
   post and profile row already carries (`flair_member_groups()`). It costs no query.
 - Never name a form field `page` (or any other name in `MyBB::$clean_variables`). MyBB

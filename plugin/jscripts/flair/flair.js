@@ -30,6 +30,7 @@
 		SHRINK_DELAY_MS = 40,
 		SWAY_DEG = 4,
 		SWAY_S = 0.35;
+	var HOVER_PAD = 12;
 	var all = [];
 
 	function settled(list) {
@@ -77,6 +78,15 @@
 		ghost.style.opacity = '0';
 		frame.insertBefore(ghost, frame.firstChild);
 		frame.setAttribute('tabindex', '-1');
+
+		/* The hover zone: a clear box under the open tag, a little larger than it, that does
+		   not swing with it. Without it the swing carries the tag's edge off a mouse resting
+		   there, which closes the tag, and the closing sway brings it back, which opens it
+		   again, over and over. */
+		var zone = document.createElement('span');
+		zone.className = 'dogtag__zone';
+		zone.setAttribute('aria-hidden', 'true');
+		root.insertBefore(zone, panel);
 
 		var open = false,
 			pinned = false,
@@ -159,6 +169,13 @@
 			}
 		}
 
+		function placeZone(width, height) {
+			zone.style.left = panel.offsetLeft - HOVER_PAD + 'px';
+			zone.style.top = panel.offsetTop - HOVER_PAD + 'px';
+			zone.style.width = width + 2 * HOVER_PAD + 'px';
+			zone.style.height = height + 2 * HOVER_PAD + 'px';
+		}
+
 		/* Hiding the small tag while it has focus (it was just clicked, or opened from
 		   the keyboard) would drop focus to the page, and focus leaving the tag closes
 		   it - so focus moves to the open tag instead. */
@@ -177,6 +194,7 @@
 		function mark(o) {
 			open = o;
 			root.classList.toggle('is-open', o);
+			root.classList.remove('is-closing');
 			small.setAttribute('aria-expanded', String(o));
 			panel.setAttribute('aria-hidden', String(!o));
 			var label = small.getAttribute(o ? 'data-label-hide' : 'data-label-show');
@@ -197,6 +215,7 @@
 				H = frame.offsetHeight,
 				w = smallSize().width,
 				h = smallSize().height;
+			placeZone(W, H);
 			hideSmall(hadFocus);
 			if (reduce) return;
 			/* Filled backwards only: once grown, the frame lets go of the size it grew to,
@@ -249,7 +268,9 @@
 				w = smallSize().width,
 				h = smallSize().height;
 			stop();
-			root.classList.add('is-open'); /* keep the panel visible while it closes */
+			/* Keep the panel visible while it closes, but out of the mouse's way: only the
+			   small tag's own place opens it again. */
+			root.classList.add('is-open', 'is-closing');
 			var out = [];
 			fades.forEach(function (el) {
 				out.push(anim(el, [{ opacity: 1 }, { opacity: 0 }], { duration: 110, fill: 'forwards' }));
@@ -290,13 +311,13 @@
 			);
 			settled(out).then(function () {
 				if (my !== gen) return;
-				root.classList.remove('is-open');
+				root.classList.remove('is-open', 'is-closing');
 				finish();
 			});
 		}
 
-		/* Hover (mouse only): open after a short pause, close a little after leaving both
-		   the tag and the open tag. Click or tap pins it open; a click on the open tag
+		/* Hover (mouse only): open after a short pause, close a little after leaving the
+		   tag, the open tag and the zone around it. Click or tap pins it open; a click on the open tag
 		   (not on a row or the ID), a click outside, or Escape closes it. */
 		function hoverIn() {
 			clearTimeout(timer);

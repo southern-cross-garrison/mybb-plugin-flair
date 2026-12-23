@@ -192,6 +192,27 @@
 	pointer-events: auto;
 }
 
+/* The hover zone flair.js lays under the open tag: it holds the tag open under a mouse at
+   its edge while it swings. Gone as soon as the tag starts to close. */
+.flair .dogtag__zone {
+	display: none;
+	position: absolute;
+	z-index: 39;
+}
+
+.flair.dogtag.is-open .dogtag__zone {
+	display: block;
+}
+
+.flair.dogtag.is-closing .dogtag__zone {
+	display: none;
+}
+
+.flair.dogtag.is-closing .dogtag__panel,
+.flair.dogtag.is-closing .dogtag__panel * {
+	pointer-events: none;
+}
+
 .flair .dogtag__frame {
 	position: relative;
 	overflow: hidden;

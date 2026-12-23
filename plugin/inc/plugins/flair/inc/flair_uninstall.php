@@ -11,7 +11,7 @@ if(!defined("IN_MYBB"))
 require_once MYBB_ROOT . "inc/plugins/flair/inc/flair_install.php";
 
 /**
- * Drop the plugin's tables, usergroup permission, settings and cache.
+ * Drop the plugin's tables, usergroup permission, members' garrison letters, settings and cache.
  */
 function flair_uninstall_database()
 {
@@ -26,6 +26,11 @@ function flair_uninstall_database()
     {
         $db->drop_column('usergroups', 'canmanageflair');
         $cache->update_usergroups();
+    }
+
+    if($db->field_exists('flair_garrison', 'users'))
+    {
+        $db->drop_column('users', 'flair_garrison');
     }
 
     $db->delete_query("settings", "name LIKE 'flair\\_%'");

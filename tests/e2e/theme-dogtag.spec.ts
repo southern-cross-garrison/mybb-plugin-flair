@@ -180,6 +180,46 @@ test.describe('3. hover', () => {
 	});
 });
 
+test.describe('3a. a still mouse at the edge of the open tag', () => {
+	// Offsets from the small tag's top left corner. The swing carries the open tag's top edge
+	// off the first three, and its left edge over the last.
+	for (const [x, y] of [
+		[126, -5],
+		[126, 0],
+		[140, 2],
+		[-8, 100],
+	]) {
+		test(`at ${x}, ${y} it does not open and close over and over`, async ({ page }) => {
+			await page.setViewportSize(DESKTOP);
+			await openThread(page);
+			const tag = dogtag(page, postOf('sam_tk'));
+			const small = tag.locator('.dogtag__small:not(.dogtag__ghost)');
+			await small.scrollIntoViewIfNeeded();
+			const box = (await small.boundingBox())!;
+
+			await page.mouse.move(box.x + 30, box.y + 12);
+			await expect(small).toHaveAttribute('aria-expanded', 'true');
+			await small.evaluate((el) => {
+				const w = window as unknown as { __toggles: number };
+				w.__toggles = 0;
+				new MutationObserver(() => w.__toggles++).observe(el, {
+					attributes: true,
+					attributeFilter: ['aria-expanded'],
+				});
+			});
+			await page.mouse.move(box.x + x, box.y + y);
+			// Longer than the swing, and than several rounds of opening and closing.
+			await page.waitForTimeout(2500);
+
+			expect(
+				await page.evaluate(() => (window as unknown as { __toggles: number }).__toggles)
+			).toBe(0);
+			await page.mouse.move(1150, 20, { steps: 5 });
+			await expect(small).toHaveAttribute('aria-expanded', 'false');
+		});
+	}
+});
+
 test.describe('3b. hover on a tablet', () => {
 	test('between md and lg, a mouse opens the compact badge and closes it on leaving', async ({
 		page,

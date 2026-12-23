@@ -1321,6 +1321,21 @@ if($action == "member")
                 }
             }
         }
+        elseif($mybb->get_input('do') === 'garrison' && isset($member['flair_garrison']))
+        {
+            $garrison = flair_clean_garrison($mybb->get_input('flair_garrison'));
+            if($garrison === null)
+            {
+                $errors[] = $lang->flair_error_bad_garrison;
+            }
+            else
+            {
+                flair_save_garrison($uid, $garrison);
+                log_admin_action($uid, $member['username']);
+                flash_message($lang->flair_success_garrison_saved, 'success');
+                admin_redirect($member_url);
+            }
+        }
         else
         {
             // Every award on the page at once: its month, its note, or its removal.
@@ -1448,6 +1463,24 @@ if($action == "member")
             $form->output_submit_wrapper(array($form->generate_submit_button($lang->flair_member_save)));
         }
         $form->end();
+
+        // Their own garrison letters, in place of the board's. The column is missing until
+        // the plugin has been activated again after an upgrade.
+        if(isset($member['flair_garrison']))
+        {
+            $form = new Form("{$base_url}&amp;action=member&amp;uid={$uid}", "post", "flair_member_garrison_form");
+            echo $form->generate_hidden_field('do', 'garrison');
+            $container = new FormContainer($lang->flair_garrison);
+            $container->output_row(
+                $lang->flair_garrison,
+                $lang->flair_garrison_desc,
+                $form->generate_text_box('flair_garrison', isset($mybb->input['flair_garrison']) ? $mybb->get_input('flair_garrison') : $member['flair_garrison'], array('id' => 'flair_garrison', 'maxlength' => FLAIR_GARRISON_MAX)),
+                'flair_garrison'
+            );
+            $container->end();
+            $form->output_submit_wrapper(array($form->generate_submit_button($lang->flair_garrison_save)));
+            $form->end();
+        }
 
         // What their groups give them: shown here, changed on the type's holders page.
         $group_titles = flair_grantable_groups();

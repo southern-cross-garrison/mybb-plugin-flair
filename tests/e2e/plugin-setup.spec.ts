@@ -237,6 +237,7 @@ test.describe('uninstalling', () => {
 			expect(await tableExists(table), table).toBe(false);
 		}
 		expect(await columnExists('usergroups', 'canmanageflair')).toBe(false);
+		expect(await columnExists('users', 'flair_garrison')).toBe(false);
 
 		const settings = await query<RowDataPacket>(
 			`SELECT name FROM ${T('settings')} WHERE name LIKE 'flair\\_%'`

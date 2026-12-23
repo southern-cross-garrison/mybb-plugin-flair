@@ -25,8 +25,8 @@ require_once MYBB_ROOT . "inc/plugins/flair/inc/flair_functions.php";
  *
  * A member with flair but no ID is shown by their username, linked to their profile.
  *
- * @param array $member uid, username, usergroup, additionalgroups, and their userfields
- *                      columns (fidN).
+ * @param array $member uid, username, usergroup, additionalgroups, flair_garrison, and their
+ *                      userfields columns (fidN).
  * @param string $context 'postbit' or 'profile'.
  * @param string $uid_key Unique on the page, for the wrapper's element ids.
  * @param string $layout Which copy this is, for a theme that shows it more than once.
@@ -57,7 +57,7 @@ function flair_render(array $member, $context, $uid_key, $layout)
         'id'          => '',
         'id_url'      => '',
         'id_kind'     => 'id',
-        'unit'        => htmlspecialchars_uni(isset($mybb->settings['flair_unit']) ? $mybb->settings['flair_unit'] : ''),
+        'unit'        => htmlspecialchars_uni(flair_unit_line($member)),
         'count'       => count($awards),
         'count_label' => '',
         'label'       => '',

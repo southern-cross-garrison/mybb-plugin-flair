@@ -37,6 +37,10 @@ if(defined('IN_ADMINCP'))
     $plugins->add_hook("admin_user_users_edit_graph_tabs", "flair_admin_user_tab");
     $plugins->add_hook("admin_user_users_edit_graph", "flair_admin_user_tab_content");
 
+    // Their garrison letters are a field on that tab, saved with the rest of the member.
+    $plugins->add_hook("datahandler_user_validate", "flair_admin_user_validate");
+    $plugins->add_hook("admin_user_users_edit_commit_start", "flair_admin_user_save");
+
     // The ID settings choose from the board's profile fields, so their choices follow the
     // fields as they are added, renamed and deleted.
     $plugins->add_hook("admin_config_profile_fields_add_commit", "flair_refresh_field_settings");
